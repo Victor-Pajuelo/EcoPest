@@ -16,8 +16,8 @@ public class UserDTO {
     @Email(message = "The email format is invalid")
     private String email;
 
-    @NotBlank(message = "The password is required")
-    @Size(min = 8, max = 100, message = "The password must be between 8 and 100 characters")
+    // Al editar, una clave vacia conserva la existente. El controlador valida las claves nuevas.
+    @Size(max = 100, message = "The password must not exceed 100 characters")
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
@@ -50,4 +50,14 @@ public class UserDTO {
 
     public Long getBusinessEntityId() { return businessEntityId; }
     public void setBusinessEntityId(Long businessEntityId) { this.businessEntityId = businessEntityId; }
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String role;
+
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String businessEntity;
+
+    public String getBusinessEntity() { return businessEntity; }
+    public void setBusinessEntity(String businessEntity) { this.businessEntity = businessEntity; }
 }

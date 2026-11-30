@@ -1,5 +1,6 @@
 package pe.edu.upc.ecopest.dtos;
 
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.NotBlank;
 
 public class PestTypeDTO {
@@ -7,6 +8,7 @@ public class PestTypeDTO {
     @NotBlank(message = "The pest type name is required")
     private String name;
     @NotBlank(message = "The risk level is required")
+    @Pattern(regexp = "LOW|MEDIUM|HIGH|BAJO|MEDIO|ALTO")
     private String riskLevel;
     @NotBlank(message = "The description is required")
     private String description;

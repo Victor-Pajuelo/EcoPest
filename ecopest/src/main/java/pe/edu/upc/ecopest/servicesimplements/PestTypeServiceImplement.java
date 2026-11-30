@@ -1,6 +1,7 @@
 package pe.edu.upc.ecopest.servicesimplements;
 
 import org.springframework.stereotype.Service;
+import pe.edu.upc.ecopest.security.CompanyAccess;
 import pe.edu.upc.ecopest.clients.INaturalistClient;
 import pe.edu.upc.ecopest.entities.PestType;
 import pe.edu.upc.ecopest.repositories.IPestTypeRepository;
@@ -11,10 +12,12 @@ import java.util.Optional;
 @Service
 public class PestTypeServiceImplement implements IPestTypeService {
     private final IPestTypeRepository repository;
+    private final CompanyAccess companyAccess;
     private final INaturalistClient iNaturalistClient;
 
-    public PestTypeServiceImplement(IPestTypeRepository repository, INaturalistClient iNaturalistClient) {
+    public PestTypeServiceImplement(IPestTypeRepository repository, INaturalistClient iNaturalistClient, CompanyAccess companyAccess) {
         this.repository = repository;
+        this.companyAccess = companyAccess;
         this.iNaturalistClient = iNaturalistClient;
     }
 
@@ -25,17 +28,20 @@ public class PestTypeServiceImplement implements IPestTypeService {
 
     @Override
     public List<PestType> list() {
-        return repository.findAll();
+        return companyAccess.read(() -> repository.findAll(),
+                repository::listForCompany, List.of());
     }
 
     @Override
     public List<PestType> listByRiskLevel(String riskLevel) {
-        return repository.findByRiskLevel(riskLevel);
+        return companyAccess.read(() -> repository.findByRiskLevel(riskLevel),
+                companyId -> repository.listByRiskLevelForCompany(companyId, riskLevel), List.of());
     }
 
     @Override
     public Optional<PestType> findById(Long id) {
-        return repository.findById(id);
+        return companyAccess.read(() -> repository.findById(id),
+                companyId -> repository.findByIdForCompany(companyId, id), Optional.empty());
     }
 
     @Override
