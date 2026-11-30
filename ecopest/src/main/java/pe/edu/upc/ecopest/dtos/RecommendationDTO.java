@@ -6,15 +6,36 @@ import jakarta.validation.constraints.Pattern;
 import java.time.LocalDateTime;
 
 public class RecommendationDTO {
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    private String companyName;
+
+    public String getCompanyName() { return companyName; }
+    public void setCompanyName(String companyName) { this.companyName = companyName; }
+
+    public record IncidentSummary(Long idIncident, String description, String status) {}
+    public record ResponsibleSummary(Long idUser, String name) {}
+
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    private IncidentSummary incident;
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    private ResponsibleSummary responsibleUser;
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    private String responsibleUserName;
+
+    public IncidentSummary getIncident() { return incident; }
+    public void setIncident(IncidentSummary incident) { this.incident = incident; }
+    public ResponsibleSummary getResponsibleUser() { return responsibleUser; }
+    public void setResponsibleUser(ResponsibleSummary user) { this.responsibleUser = user; }
+    public String getResponsibleUserName() { return responsibleUserName; }
+    public void setResponsibleUserName(String name) { this.responsibleUserName = name; }
+
     private Long idRecommendation;
     @NotBlank(message = "The recommendation description is required")
     private String description;
-    @NotBlank(message = "The recommendation origin is required")
     @Pattern(regexp = "AUTOMATICO|MANUAL|IA", message = "The recommendation origin must be AUTOMATICO, MANUAL or IA")
     private String origin;
     private LocalDateTime generationDate;
-    @NotBlank(message = "The recommendation status is required")
-    @Pattern(regexp = "PENDIENTE|EN_PROCESO|APLICADA", message = "The recommendation status must be PENDIENTE, EN_PROCESO or APLICADA")
+    @Pattern(regexp = "PENDIENTE|EN_PROCESO|APLICADA|DESCARTADA|Pending|InProgress|Applied|Discarded", message = "Invalid recommendation status")
     private String status;
     @NotNull(message = "The incident id is required")
     private Long incidentId;

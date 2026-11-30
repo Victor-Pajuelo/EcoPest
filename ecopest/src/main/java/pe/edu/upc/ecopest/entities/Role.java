@@ -10,7 +10,7 @@ public class Role {
     @Column(name = "id_role")
     private Long idRole;
 
-    @Column(name = "name", length = 30, nullable = false)
+    @Column(name = "name", length = 30, nullable = false, unique = true)
     private String name;
 
     @Column(name = "description", length = 100, nullable = false)

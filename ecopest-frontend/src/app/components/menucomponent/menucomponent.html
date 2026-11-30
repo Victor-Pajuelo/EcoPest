@@ -1,93 +1,95 @@
 <div class="container">
-  <mat-toolbar>
-    <button matIconButton routerLink="/" aria-label="Inicio">
+  <mat-toolbar role="navigation" [attr.aria-label]="'Navegación principal' | translate">
+    <button matIconButton routerLink="/" [attr.aria-label]="'Inicio' | translate">
       <mat-icon>home</mat-icon>
     </button>
     <span class="logo"><mat-icon>eco</mat-icon> EcoPest</span>
 
-    <button matButton routerLink="/dashboard"><mat-icon>dashboard</mat-icon><span class="txt">Dashboard</span></button>
-    <button matButton routerLink="/graficos"><mat-icon>insights</mat-icon><span class="txt">Gráficos</span></button>
+    <button matButton routerLink="/dashboard" [attr.aria-label]=" 'Dashboard' | translate "><mat-icon>dashboard</mat-icon><span class="txt">{{ 'Dashboard' | translate }}</span></button>
+    <button matButton routerLink="/graficos" [attr.aria-label]="'Gráficos' | translate"><mat-icon>insights</mat-icon><span class="txt">{{ 'Gráficos' | translate }}</span></button>
 
-    <button matButton [matMenuTriggerFor]="menuPest"><mat-icon>bug_report</mat-icon><span class="txt">Plagas</span></button>
+    <button matButton [matMenuTriggerFor]="menuPest" [attr.aria-label]="'Plagas' | translate"><mat-icon>bug_report</mat-icon><span class="txt">{{ 'Plagas' | translate }}</span></button>
     <mat-menu #menuPest="matMenu">
-      <button mat-menu-item routerLink="/plagas/catalogo"><mat-icon>grid_view</mat-icon> Catálogo</button>
-      <button mat-menu-item routerLink="/plagas/listar"><mat-icon>list</mat-icon> Listar</button>
+      <button mat-menu-item routerLink="/plagas/catalogo"><mat-icon>grid_view</mat-icon>{{ 'Catálogo' | translate }}</button>
+      <button mat-menu-item routerLink="/plagas/listar"><mat-icon>list</mat-icon>{{ 'Listar' | translate }}</button>
       @if (puedeEscribir()) {
-        <button mat-menu-item routerLink="/plagas/insertar"><mat-icon>add</mat-icon> Registrar</button>
+        <button mat-menu-item routerLink="/plagas/insertar"><mat-icon>add</mat-icon>{{ 'Registrar' | translate }}</button>
       }
-      <button mat-menu-item routerLink="/plagas/identificar"><mat-icon>search</mat-icon> Identificar</button>
+      @if (puedeEscribir()) {
+        <button mat-menu-item routerLink="/plagas/identificar"><mat-icon>search</mat-icon>{{ 'Identificar' | translate }}</button>
+      }
     </mat-menu>
 
-    <button matButton [matMenuTriggerFor]="menuBusiness"><mat-icon>business</mat-icon><span class="txt">Empresas</span></button>
+    <button matButton [matMenuTriggerFor]="menuBusiness" [attr.aria-label]="'Empresas' | translate"><mat-icon>business</mat-icon><span class="txt">{{ 'Empresas' | translate }}</span></button>
     <mat-menu #menuBusiness="matMenu">
-      <button mat-menu-item routerLink="/empresas/listar"><mat-icon>list</mat-icon> Listar</button>
-      @if (esAdmin()) {
-        <button mat-menu-item routerLink="/empresas/insertar"><mat-icon>add</mat-icon> Registrar</button>
+      <button mat-menu-item routerLink="/empresas/listar"><mat-icon>list</mat-icon>{{ 'Listar' | translate }}</button>
+      @if (puedeEscribir()) {
+        <button mat-menu-item routerLink="/empresas/insertar"><mat-icon>add</mat-icon>{{ 'Registrar' | translate }}</button>
       }
     </mat-menu>
 
     <!-- Operacion: agrupa los modulos del dia a dia para que el menu no se salga de la pantalla -->
-    <button matButton [matMenuTriggerFor]="menuOperacion"><mat-icon>fact_check</mat-icon><span class="txt">Operación</span></button>
+    <button matButton [matMenuTriggerFor]="menuOperacion" [attr.aria-label]="'Operación' | translate"><mat-icon>fact_check</mat-icon><span class="txt">{{ 'Operación' | translate }}</span></button>
     <mat-menu #menuOperacion="matMenu">
-      <button mat-menu-item [matMenuTriggerFor]="subInspection"><mat-icon>fact_check</mat-icon> Inspecciones</button>
-      <button mat-menu-item [matMenuTriggerFor]="subIncident"><mat-icon>report_problem</mat-icon> Incidentes</button>
-      <button mat-menu-item [matMenuTriggerFor]="subEvidence"><mat-icon>photo_library</mat-icon> Evidencias</button>
-      <button mat-menu-item [matMenuTriggerFor]="subRecommendation"><mat-icon>lightbulb</mat-icon> Recomendaciones</button>
-      <button mat-menu-item [matMenuTriggerFor]="subWeather"><mat-icon>cloud</mat-icon> Clima</button>
+      <button mat-menu-item [matMenuTriggerFor]="subInspection"><mat-icon>fact_check</mat-icon>{{ 'Inspecciones' | translate }}</button>
+      <button mat-menu-item [matMenuTriggerFor]="subIncident"><mat-icon>report_problem</mat-icon>{{ 'Incidentes' | translate }}</button>
+      <button mat-menu-item [matMenuTriggerFor]="subEvidence"><mat-icon>photo_library</mat-icon>{{ 'Evidencias' | translate }}</button>
+      <button mat-menu-item [matMenuTriggerFor]="subRecommendation"><mat-icon>lightbulb</mat-icon>{{ 'Recomendaciones' | translate }}</button>
+      <button mat-menu-item [matMenuTriggerFor]="subWeather"><mat-icon>cloud</mat-icon>{{ 'Clima' | translate }}</button>
     </mat-menu>
 
     <mat-menu #subInspection="matMenu">
-      <button mat-menu-item routerLink="/inspecciones/listar"><mat-icon>list</mat-icon> Listar</button>
+      <button mat-menu-item routerLink="/inspecciones/listar"><mat-icon>list</mat-icon>{{ 'Listar' | translate }}</button>
       @if (puedeEscribir()) {
-        <button mat-menu-item routerLink="/inspecciones/insertar"><mat-icon>add</mat-icon> Registrar</button>
+        <button mat-menu-item routerLink="/inspecciones/insertar"><mat-icon>add</mat-icon>{{ 'Registrar' | translate }}</button>
       }
     </mat-menu>
     <mat-menu #subIncident="matMenu">
-      <button mat-menu-item routerLink="/incidentes/listar"><mat-icon>list</mat-icon> Listar</button>
+      <button mat-menu-item routerLink="/incidentes/listar"><mat-icon>list</mat-icon>{{ 'Listar' | translate }}</button>
       @if (puedeEscribir()) {
-        <button mat-menu-item routerLink="/incidentes/insertar"><mat-icon>add</mat-icon> Registrar</button>
+        <button mat-menu-item routerLink="/incidentes/insertar"><mat-icon>add</mat-icon>{{ 'Registrar' | translate }}</button>
       }
     </mat-menu>
     <mat-menu #subEvidence="matMenu">
-      <button mat-menu-item routerLink="/evidencias/listar"><mat-icon>list</mat-icon> Listar</button>
+      <button mat-menu-item routerLink="/evidencias/listar"><mat-icon>list</mat-icon>{{ 'Listar' | translate }}</button>
       @if (puedeEscribir()) {
-        <button mat-menu-item routerLink="/evidencias/insertar"><mat-icon>add</mat-icon> Registrar</button>
+        <button mat-menu-item routerLink="/evidencias/insertar"><mat-icon>add</mat-icon>{{ 'Registrar' | translate }}</button>
       }
     </mat-menu>
     <mat-menu #subRecommendation="matMenu">
-      <button mat-menu-item routerLink="/recomendaciones/empresas"><mat-icon>business</mat-icon> Por empresa</button>
-      <button mat-menu-item routerLink="/recomendaciones/listar"><mat-icon>list</mat-icon> Listar</button>
+      <button mat-menu-item routerLink="/recomendaciones/empresas"><mat-icon>business</mat-icon>{{ 'Por empresa' | translate }}</button>
+      <button mat-menu-item routerLink="/recomendaciones/listar"><mat-icon>list</mat-icon>{{ 'Listar' | translate }}</button>
       @if (puedeEscribir()) {
-        <button mat-menu-item routerLink="/recomendaciones/insertar"><mat-icon>add</mat-icon> Registrar</button>
+        <button mat-menu-item routerLink="/recomendaciones/insertar"><mat-icon>add</mat-icon>{{ 'Registrar' | translate }}</button>
       }
     </mat-menu>
     <mat-menu #subWeather="matMenu">
-      <button mat-menu-item routerLink="/clima/listar"><mat-icon>list</mat-icon> Listar</button>
+      <button mat-menu-item routerLink="/clima/listar"><mat-icon>list</mat-icon>{{ 'Listar' | translate }}</button>
       @if (puedeEscribir()) {
-        <button mat-menu-item routerLink="/clima/insertar"><mat-icon>add</mat-icon> Registrar</button>
+        <button mat-menu-item routerLink="/clima/insertar"><mat-icon>add</mat-icon>{{ 'Registrar' | translate }}</button>
       }
     </mat-menu>
 
     <!-- Administracion: solo ADMIN -->
     @if (esAdmin()) {
-      <button matButton [matMenuTriggerFor]="menuAdmin"><mat-icon>admin_panel_settings</mat-icon><span class="txt">Administración</span></button>
+      <button matButton [matMenuTriggerFor]="menuAdmin" [attr.aria-label]="'Administración' | translate"><mat-icon>admin_panel_settings</mat-icon><span class="txt">{{ 'Administración' | translate }}</span></button>
       <mat-menu #menuAdmin="matMenu">
-        <button mat-menu-item [matMenuTriggerFor]="subRole"><mat-icon>admin_panel_settings</mat-icon> Roles</button>
-        <button mat-menu-item [matMenuTriggerFor]="subUser"><mat-icon>group</mat-icon> Usuarios</button>
+        <button mat-menu-item [matMenuTriggerFor]="subRole"><mat-icon>admin_panel_settings</mat-icon> {{ 'Roles' | translate }}</button>
+        <button mat-menu-item [matMenuTriggerFor]="subUser"><mat-icon>group</mat-icon>{{ 'Usuarios' | translate }}</button>
       </mat-menu>
       <mat-menu #subRole="matMenu">
-        <button mat-menu-item routerLink="/roles/listar"><mat-icon>list</mat-icon> Listar</button>
-        <button mat-menu-item routerLink="/roles/insertar"><mat-icon>add</mat-icon> Registrar</button>
+        <button mat-menu-item routerLink="/roles/listar"><mat-icon>list</mat-icon>{{ 'Listar' | translate }}</button>
+        <button mat-menu-item routerLink="/roles/insertar"><mat-icon>add</mat-icon>{{ 'Registrar' | translate }}</button>
       </mat-menu>
       <mat-menu #subUser="matMenu">
-        <button mat-menu-item routerLink="/usuarios/listar"><mat-icon>list</mat-icon> Listar</button>
-        <button mat-menu-item routerLink="/usuarios/insertar"><mat-icon>add</mat-icon> Registrar</button>
+        <button mat-menu-item routerLink="/usuarios/listar"><mat-icon>list</mat-icon>{{ 'Listar' | translate }}</button>
+        <button mat-menu-item routerLink="/usuarios/insertar"><mat-icon>add</mat-icon>{{ 'Registrar' | translate }}</button>
       </mat-menu>
     }
 
     <span class="spacer"></span>
-    <span class="usuario">{{ usuario() }} · <span class="rol">{{ rol() }}</span></span>
-    <button matIconButton (click)="cerrarSesion()" aria-label="Cerrar sesión" title="Cerrar sesión">
+    <span class="usuario">{{ usuario() }} · <span class="rol">{{ (rol()) | translate }}</span></span>
+    <button matIconButton (click)="cerrarSesion()" [attr.aria-label]="'Cerrar sesión' | translate" [attr.title]="'Cerrar sesión' | translate">
       <mat-icon>logout</mat-icon>
     </button>
   </mat-toolbar>

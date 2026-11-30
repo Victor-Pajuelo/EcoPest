@@ -6,15 +6,24 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientResponseException;
+import pe.edu.upc.ecopest.exceptions.RateLimitExceededException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import pe.edu.upc.ecopest.exceptions.ExternalServiceException;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.net.http.HttpClient;
+import java.time.Duration;
 
 @Component
 public class GeminiClient {
 
+    private static final Logger log = LoggerFactory.getLogger(GeminiClient.class);
     private final RestClient restClient;
     private final String apiKey;
     private final String model;
@@ -34,7 +43,10 @@ public class GeminiClient {
         this.model = model;
         this.fallbackModel = fallbackModel;
         this.limiter = limiter;
-        this.restClient = RestClient.builder().baseUrl(baseUrl).build();
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
+                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build());
+        factory.setReadTimeout(Duration.ofSeconds(38));
+        this.restClient = RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
     }
 
     public boolean isConfigured() {
@@ -79,27 +91,69 @@ public class GeminiClient {
             Map<String, Object> body;
             try {
                 body = callModel(model, request);
-            } catch (HttpServerErrorException | HttpClientErrorException.TooManyRequests e) {
-                // Si el modelo principal esta saturado (503) o sin cuota (429), se prueba el modelo de respaldo
-                if (fallbackModel == null || fallbackModel.isBlank() || fallbackModel.equals(model)) {
+            } catch (HttpServerErrorException | HttpClientErrorException.TooManyRequests | ResourceAccessException e) {
+                boolean hasFallback = fallbackModel != null && !fallbackModel.isBlank()
+                        && !fallbackModel.equals(model);
+                if (!hasFallback && e instanceof HttpClientErrorException.TooManyRequests) {
                     throw e;
                 }
-                body = callModel(fallbackModel, request);
+                String retryModel = hasFallback ? fallbackModel : model;
+                log.warn("Gemini principal: {}. Se reintentará una vez{}.", failureReason(e),
+                        hasFallback ? " con el modelo de respaldo" : "");
+                waitBeforeRetry();
+                limiter.acquire();
+                body = callModel(retryModel, request);
             }
             List<Map<String, Object>> candidates = body == null ? null : (List<Map<String, Object>>) body.get("candidates");
             if (candidates == null || candidates.isEmpty()) {
                 throw new ExternalServiceException("The AI service returned no answer");
             }
-            Map<String, Object> content = (Map<String, Object>) candidates.get(0).get("content");
+            Map<String, Object> candidate = candidates.get(0);
+            Object finishReason = candidate.get("finishReason");
+            if (finishReason != null && !"STOP".equals(finishReason)) {
+                throw new ExternalServiceException("The AI answer was incomplete or blocked; no recommendation was saved");
+            }
+            Map<String, Object> content = (Map<String, Object>) candidate.get("content");
             List<Map<String, Object>> parts = content == null ? null : (List<Map<String, Object>>) content.get("parts");
-            if (parts == null || parts.isEmpty() || parts.get(0).get("text") == null) {
+            if (parts == null || parts.isEmpty()) {
                 throw new ExternalServiceException("The AI service returned an empty answer");
             }
-            return String.valueOf(parts.get(0).get("text")).trim();
-        } catch (ExternalServiceException e) {
+            StringBuilder answer = new StringBuilder();
+            for (Map<String, Object> part : parts) {
+                if (!Boolean.TRUE.equals(part.get("thought")) && part.get("text") instanceof String text) {
+                    answer.append(text);
+                }
+            }
+            if (answer.toString().isBlank()) {
+                throw new ExternalServiceException("The AI service returned an empty answer");
+            }
+            return answer.toString().trim();
+        } catch (HttpClientErrorException.TooManyRequests e) {
+            log.warn("Gemini devolvió HTTP 429");
+            throw new RateLimitExceededException("Se alcanzó la cuota de Gemini. Intente más tarde.");
+        } catch (ExternalServiceException | RateLimitExceededException e) {
             throw e;
-        } catch (Exception e) {
-            throw new ExternalServiceException("Could not get a recommendation from the AI service", e);
+        } catch (ResourceAccessException | RestClientResponseException e) {
+            log.warn("Gemini: {}", failureReason(e));
+            throw new ExternalServiceException("Gemini no está disponible en este momento.");
+        } catch (RuntimeException e) {
+            log.warn("Formato de respuesta de Gemini: {}", e.getClass().getSimpleName());
+            throw new ExternalServiceException("Gemini devolvió una respuesta que no se pudo procesar.");
+        }
+    }
+    private String failureReason(RuntimeException error) {
+        return error instanceof RestClientResponseException response
+                ? "HTTP " + response.getStatusCode().value()
+                : error.getClass().getSimpleName() + "/" +
+                        (error.getCause() == null ? "sin causa" : error.getCause().getClass().getSimpleName());
+    }
+
+    private void waitBeforeRetry() {
+        try {
+            Thread.sleep(8000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ExternalServiceException("La consulta a Gemini fue interrumpida.");
         }
     }
 }

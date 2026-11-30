@@ -1,3 +1,6 @@
+import { inject } from '@angular/core';
+import { LanguageService } from '../../../services/language';
+import { TranslatePipe } from '../../../services/language';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -10,11 +13,12 @@ import { Inspectionservice } from '../../../services/inspectionservice';
 
 @Component({
   selector: 'app-incidentviewcomponent',
-  imports: [DatePipe, MatIconModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, DatePipe, MatIconModule, MatButtonModule, RouterLink],
   templateUrl: './incidentviewcomponent.html',
   styleUrl: './incidentviewcomponent.css',
 })
 export class Incidentviewcomponent implements OnInit {
+  readonly language = inject(LanguageService);
 
   incidente: IncidentDTO = new IncidentDTO()
   plaga: string = ''

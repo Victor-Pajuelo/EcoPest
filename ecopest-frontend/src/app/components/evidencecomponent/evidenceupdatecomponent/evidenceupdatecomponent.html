@@ -1,38 +1,38 @@
 <div class="container">
   <div>
-    <h2>Actualizar Evidencia</h2>
+    <h1>{{ 'Actualizar Evidencia' | translate }}</h1>
   </div>
   <div>
     <form [formGroup]="form" (ngSubmit)="actualizarEvidencia()">
       <mat-form-field class="example-full-width">
-        <mat-label>Enlace del archivo</mat-label>
+        <mat-label>{{ 'Enlace del archivo' | translate }}</mat-label>
         <input matInput type="text" formControlName="fileUrl">
-              <mat-error>@if (form.get('fileUrl')?.hasError('required')) { Este campo es obligatorio } @else { El formato no es válido }</mat-error>
+              <mat-error>@if (form.get('fileUrl')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field>
-        <mat-label>Tipo de archivo</mat-label>
+        <mat-label>{{ 'Tipo de archivo' | translate }}</mat-label>
         <mat-select formControlName="fileType">
           @for (o of tipos; track o.value) {
-          <mat-option [value]="o.value">{{ o.viewValue }}</mat-option>
+          <mat-option [value]="o.value">{{ (o.viewValue) | translate }}</mat-option>
           }
         </mat-select>
-              <mat-error>@if (form.get('fileType')?.hasError('required')) { Este campo es obligatorio } @else { El formato no es válido }</mat-error>
+              <mat-error>@if (form.get('fileType')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field>
-        <mat-label>Incidente</mat-label>
+        <mat-label>{{ 'Incidente' | translate }}</mat-label>
         <mat-select formControlName="incidentId">
           @for (o of incidentes; track o.idIncident) {
           <mat-option [value]="o.idIncident">{{ '#' + o.idIncident + ' - ' + o.description }}</mat-option>
           }
         </mat-select>
-              <mat-error>@if (form.get('incidentId')?.hasError('required')) { Este campo es obligatorio } @else { El formato no es válido }</mat-error>
+              <mat-error>@if (form.get('incidentId')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
 
-      <button matButton type="submit">Actualizar</button>
+      <button matButton type="submit">{{ 'Actualizar' | translate }}</button>
     </form>
-    <p>{{ mensaje }}</p>
+    <p aria-live="polite">{{ (mensaje) | translate }}</p>
   </div>
 </div>

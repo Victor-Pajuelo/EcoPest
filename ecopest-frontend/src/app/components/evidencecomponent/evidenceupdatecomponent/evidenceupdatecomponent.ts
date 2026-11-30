@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -11,7 +12,7 @@ import { Incidentservice } from '../../../services/incidentservice';
 
 @Component({
   selector: 'app-evidenceupdatecomponent',
-  imports: [ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule],
+  imports: [TranslatePipe, ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule],
   templateUrl: './evidenceupdatecomponent.html',
   styleUrl: './evidenceupdatecomponent.css',
 })

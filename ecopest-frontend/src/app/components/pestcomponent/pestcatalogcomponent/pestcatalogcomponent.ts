@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,7 +10,7 @@ import { Loginservice } from '../../../services/loginservice';
 /** Catalogo visual de plagas: se toca una plaga y se ve su ficha (foto, riesgo, descripcion y control recomendado). */
 @Component({
   selector: 'app-pestcatalogcomponent',
-  imports: [MatIconModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, MatIconModule, MatButtonModule, RouterLink],
   templateUrl: './pestcatalogcomponent.html',
   styleUrl: './pestcatalogcomponent.css',
 })
@@ -21,6 +22,10 @@ export class Pestcatalogcomponent implements OnInit {
   seleccionada: PestTypeDTO | null = null
   // Fotos de iNaturalist por id de plaga y controles ya consultados (para no gastar cuota de IA dos veces)
   fotos: Record<number, string> = {}
+  nombresCientificos: Record<number, string> = {}
+  fotosNoDisponibles = false
+  autores: Record<number, string> = {}
+  fuentes: Record<number, string> = {}
   controles: Record<number, string> = {}
   consultando: boolean = false
 
@@ -32,7 +37,7 @@ export class Pestcatalogcomponent implements OnInit {
 
   // Solo ADMIN y SUPERVISOR pueden usar la IA (igual que el back)
   puedeEscribir(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN', 'ROLE_SUPERVISOR')
+    return this.loginS.puedeGestionarDatos()
   }
 
   ngOnInit(): void {
@@ -54,14 +59,22 @@ export class Pestcatalogcomponent implements OnInit {
   private buscarFoto(p: PestTypeDTO): void {
     if (!p.name || p.idPestType == null) return
     const id = p.idPestType
+    const local = this.s.fotoLocal(p.name)
+    if (local) {
+      this.fotos[id] = local.url
+      this.autores[id] = local.autor
+      this.fuentes[id] = local.origen
+    }
     this.s.searchSpecies(p.name).subscribe({
       next: especies => {
-        const conFoto = especies.find(e => e.photoUrl)
-        if (conFoto?.photoUrl) {
-          this.fotos[id] = conFoto.photoUrl
-          this.cdr.detectChanges()
-        }
-      }, error: () => { }
+        const especie = especies.find(item => item.photoUrl) ?? especies[0]
+        if (especie) this.nombresCientificos[id] = especie.scientificName
+        if (!local && especie?.photoUrl) this.fotos[id] = especie.photoUrl
+        this.cdr.detectChanges()
+      }, error: () => {
+        this.fotosNoDisponibles = true
+        this.cdr.detectChanges()
+      }
     })
   }
 

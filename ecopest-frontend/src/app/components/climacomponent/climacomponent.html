@@ -1,30 +1,30 @@
 <div class="clima">
-  <h3><mat-icon>cloud</mat-icon> Clima actual</h3>
+  <h2><mat-icon>cloud</mat-icon> {{ 'Clima actual' | translate }}</h2>
   @if (cargado) {
-  <p class="temperatura">{{ clima.current.temperature_2m }} °C</p>
-  <p>Humedad: {{ clima.current.relative_humidity_2m }} %</p>
-  <p><mat-icon>place</mat-icon> Zona: {{ lugar || clima.timezone }}</p>
-  <p class="coordenadas">Lat {{ clima.latitude }} · Lon {{ clima.longitude }}</p>
+  <p class="temperatura">{{ clima.current.temperature_2m | number:'1.0-4':language.locale() }} °C</p>
+  <p>{{ 'Humedad:' | translate }} {{ clima.current.relative_humidity_2m | number:'1.0-4':language.locale() }} %</p>
+  <p><mat-icon>place</mat-icon> {{ 'Zona:' | translate }} {{ lugar ? lugar + ' (' + clima.timezone + ')' : clima.timezone }}</p>
+  <p class="coordenadas">{{ 'Lat' | translate }} {{ clima.latitude | number:'1.0-4':language.locale() }} {{ '· Lon' | translate }} {{ clima.longitude | number:'1.0-4':language.locale() }}</p>
   } @else {
-  <p>{{ mensaje || 'Cargando...' }}</p>
+  <p aria-live="polite">{{ (mensaje || 'Cargando...') | translate }}</p>
   }
 
-  <h4><mat-icon>bug_report</mat-icon> Riesgo de plaga (5 días)</h4>
+  <h3><mat-icon>bug_report</mat-icon> {{ 'Riesgo de plaga (5 días)' | translate }}</h3>
   @if (pronostico.length > 0) {
   <ul class="pronostico">
     @for (d of pronostico; track d.date) {
-    <li [title]="'Lluvia: ' + d.precipitation + ' mm'">
-      <span class="dia">{{ d.date | date:'dd/MM' }}</span>
-      <span>{{ d.temperatureMax | number:'1.0-0' }}°/{{ d.temperatureMin | number:'1.0-0' }}°</span>
-      <span>{{ d.humidity | number:'1.0-0' }}%</span>
+    <li [title]="'Lluvia: {amount} mm' | translate:{ amount: (d.precipitation | number:'1.0-2':language.locale()) ?? '—' }">
+      <span class="dia">{{ d.date | date:'shortDate' : undefined : language.locale() }}</span>
+      <span>{{ d.temperatureMax | number:'1.0-0' : language.locale() }}°/{{ d.temperatureMin | number:'1.0-0' : language.locale() }}°</span>
+      <span>{{ d.humidity | number:'1.0-0' : language.locale() }}%</span>
       <span class="riesgo" [class.bajo]="d.pestRisk === 'BAJO'" [class.medio]="d.pestRisk === 'MEDIO'"
-        [class.alto]="d.pestRisk === 'ALTO'">{{ d.pestRisk }}</span>
+        [class.alto]="d.pestRisk === 'ALTO'">{{ (d.pestRisk) | translate }}</span>
     </li>
     }
   </ul>
-  <p class="nota">Máx/mín · humedad · riesgo según clima (Open-Meteo y MET Norway)</p>
+  <p class="nota">{{ 'Máx/mín · humedad · riesgo según clima (Open-Meteo y MET Norway)' | translate }}</p>
   } @else {
-  <p>{{ mensajePronostico }}</p>
-  <button class="reintentar" (click)="reintentarPronostico()"><mat-icon>refresh</mat-icon> Reintentar</button>
+  <p aria-live="polite">{{ (mensajePronostico) | translate }}</p>
+  <button class="reintentar" (click)="reintentarPronostico()"><mat-icon>refresh</mat-icon> {{ 'Reintentar' | translate }}</button>
   }
 </div>

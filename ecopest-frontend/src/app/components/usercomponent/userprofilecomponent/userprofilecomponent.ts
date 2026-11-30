@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,7 +10,7 @@ import { Businessservice } from '../../../services/businessservice';
 
 @Component({
   selector: 'app-userprofilecomponent',
-  imports: [MatIconModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, MatIconModule, MatButtonModule, RouterLink],
   templateUrl: './userprofilecomponent.html',
   styleUrl: './userprofilecomponent.css',
 })

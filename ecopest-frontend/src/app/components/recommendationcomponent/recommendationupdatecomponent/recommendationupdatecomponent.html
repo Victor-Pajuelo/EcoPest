@@ -1,59 +1,59 @@
 <div class="container">
   <div>
-    <h2>Actualizar Recomendación</h2>
+    <h1>{{ 'Actualizar Recomendación' | translate }}</h1>
   </div>
   <div>
     <form [formGroup]="form" (ngSubmit)="actualizarRecomendacion()">
       <mat-form-field class="example-full-width">
-        <mat-label>Descripción</mat-label>
+        <mat-label>{{ 'Descripción' | translate }}</mat-label>
         <textarea matInput rows="3" formControlName="description"></textarea>
-              <mat-error>@if (form.get('description')?.hasError('required')) { Este campo es obligatorio } @else { El formato no es válido }</mat-error>
+              <mat-error>@if (form.get('description')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field>
-        <mat-label>Origen</mat-label>
+        <mat-label>{{ 'Origen' | translate }}</mat-label>
         <mat-select formControlName="origin">
           @for (o of origenes; track o.value) {
-          <mat-option [value]="o.value">{{ o.viewValue }}</mat-option>
+          <mat-option [value]="o.value">{{ (o.viewValue) | translate }}</mat-option>
           }
         </mat-select>
-              <mat-error>@if (form.get('origin')?.hasError('required')) { Este campo es obligatorio } @else { El formato no es válido }</mat-error>
+              <mat-error>@if (form.get('origin')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field>
-        <mat-label>Estado</mat-label>
+        <mat-label>{{ 'Estado' | translate }}</mat-label>
         <mat-select formControlName="status">
           @for (o of estados; track o.value) {
-          <mat-option [value]="o.value">{{ o.viewValue }}</mat-option>
+          <mat-option [value]="o.value">{{ (o.viewValue) | translate }}</mat-option>
           }
         </mat-select>
-              <mat-error>@if (form.get('status')?.hasError('required')) { Este campo es obligatorio } @else { El formato no es válido }</mat-error>
+              <mat-error>@if (form.get('status')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field>
-        <mat-label>Incidente</mat-label>
+        <mat-label>{{ 'Incidente' | translate }}</mat-label>
         <mat-select formControlName="incidentId">
           @for (o of incidentes; track o.idIncident) {
           <mat-option [value]="o.idIncident">{{ '#' + o.idIncident + ' - ' + o.description }}</mat-option>
           }
         </mat-select>
-              <mat-error>@if (form.get('incidentId')?.hasError('required')) { Este campo es obligatorio } @else { El formato no es válido }</mat-error>
+              <mat-error>@if (form.get('incidentId')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field>
-        <mat-label>Responsable</mat-label>
+        <mat-label>{{ 'Responsable' | translate }}</mat-label>
         <mat-select formControlName="responsibleUserId">
-          <mat-option [value]="null">Ninguno</mat-option>
+          <mat-option [value]="null">{{ 'Ninguno' | translate }}</mat-option>
           @for (o of usuarios; track o.idUser) {
           <mat-option [value]="o.idUser">{{ o.name }}</mat-option>
           }
         </mat-select>
-              <mat-error>@if (form.get('responsibleUserId')?.hasError('required')) { Este campo es obligatorio } @else { El formato no es válido }</mat-error>
+              <mat-error>@if (form.get('responsibleUserId')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
 
-      <button matButton type="submit">Actualizar</button>
+      <button matButton type="submit">{{ 'Actualizar' | translate }}</button>
     </form>
-    <p>{{ mensaje }}</p>
+    <p aria-live="polite">{{ (mensaje) | translate }}</p>
   </div>
 </div>

@@ -1,21 +1,33 @@
 <div class="container">
-  <h2>Lista de Inspecciones</h2>
+  <h1>{{ 'Lista de Inspecciones' | translate }}</h1>
   <div class="cabecera">
     @if (puedeEscribir()) {
       <a mat-flat-button class="btn-registrar" routerLink="/inspecciones/insertar">
-        <mat-icon>add</mat-icon> Registrar
+        <mat-icon>add</mat-icon> {{ 'Registrar' | translate }}
       </a>
     }
   </div>
-  <p>{{ mensaje }}</p>
+  <p aria-live="polite">{{ (mensaje) | translate }}</p>
   <div>
     @if (dataSource.length > 0) {
+    <select [attr.aria-label]="'Empresa' | translate" [(ngModel)]="filtroBusinessEntityId" (ngModelChange)="pagina = 0">
+      <option value="">{{ 'Todas las empresas' | translate }}</option>
+      @for (opcion of opcionesBusinessEntityId; track opcion) {
+      <option [value]="opcion">{{ nombreEmpresa(+opcion) }}</option>
+      }
+    </select>
+    <select [attr.aria-label]="'Estado' | translate" [(ngModel)]="filtroStatus" (ngModelChange)="pagina = 0">
+      <option value="">{{ 'Todos los estados' | translate }}</option>
+      @for (opcion of opcionesStatus; track opcion) {
+      <option [value]="opcion">{{ opcion | translate }}</option>
+      }
+    </select>
     <div class="busqueda">
       <mat-icon aria-hidden="true">search</mat-icon>
-      <input type="search" aria-label="Buscar inspecciones" placeholder="Buscar por estado, observaciones, empresa o inspector" [value]="terminoBusqueda"
+      <input type="search" [attr.aria-label]=" 'Buscar inspecciones' | translate " [placeholder]=" 'Buscar por estado, observaciones, empresa o inspector' | translate " [value]="terminoBusqueda"
         (input)="actualizarBusqueda($event)">
       @if (terminoBusqueda) {
-      <button type="button" class="limpiar-busqueda" aria-label="Limpiar búsqueda" (click)="limpiarBusqueda()">
+      <button type="button" class="limpiar-busqueda" [attr.aria-label]=" 'Limpiar búsqueda' | translate " (click)="limpiarBusqueda()">
         <mat-icon>close</mat-icon>
       </button>
       }
@@ -24,35 +36,35 @@
     @if (filasFiltradas.length > 0) {
     <table mat-table [dataSource]="filasPagina" class="mat-shadow-2">
       <ng-container matColumnDef="C2">
-        <th mat-header-cell *matHeaderCellDef>Fecha</th>
-        <td mat-cell data-label="Fecha" *matCellDef="let element">{{ element.inspectionDate | date:'dd/MM/yyyy' }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Fecha' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Fecha' | translate" *matCellDef="let element">{{ element.inspectionDate | date:(language.locale() === 'en-US' ? 'shortDate' : 'dd/MM/yyyy') : undefined : language.locale() }}</td>
       </ng-container>
       <ng-container matColumnDef="C3">
-        <th mat-header-cell *matHeaderCellDef>Estado</th>
-        <td mat-cell data-label="Estado" *matCellDef="let element">{{ element.status }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Estado' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Estado' | translate" *matCellDef="let element">{{ (element.status) | translate }}</td>
       </ng-container>
       <ng-container matColumnDef="C4">
-        <th mat-header-cell *matHeaderCellDef>Observaciones</th>
-        <td mat-cell data-label="Observaciones" *matCellDef="let element">{{ element.observations }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Observaciones' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Observaciones' | translate" *matCellDef="let element">{{ element.observations }}</td>
       </ng-container>
       <ng-container matColumnDef="C5">
-        <th mat-header-cell *matHeaderCellDef>Empresa</th>
-        <td mat-cell data-label="Empresa" *matCellDef="let element">{{ nombreEmpresa(element.businessEntityId) }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Empresa' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Empresa' | translate" *matCellDef="let element">{{ (nombreEmpresa(element.businessEntityId)) | translate }}</td>
       </ng-container>
       <ng-container matColumnDef="C6">
-        <th mat-header-cell *matHeaderCellDef>Inspector</th>
-        <td mat-cell data-label="Inspector" *matCellDef="let element">{{ nombreUsuario(element.userId) }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Inspector' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Inspector' | translate" *matCellDef="let element">{{ nombreUsuario(element.userId) }}</td>
       </ng-container>
       <ng-container matColumnDef="C7">
-        <th mat-header-cell *matHeaderCellDef>Acciones</th>
-        <td mat-cell data-label="Acciones" *matCellDef="let element">
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Acciones' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Acciones' | translate" *matCellDef="let element">
           @if (puedeEscribir()) {
-            <a mat-icon-button class="btn-editar" [routerLink]="['/inspecciones/editar', element.idInspection]" title="Editar">
+            <a mat-icon-button class="btn-editar" [routerLink]="['/inspecciones/editar', element.idInspection]" [title]=" 'Editar' | translate " [attr.aria-label]=" 'Editar' | translate ">
               <mat-icon>edit</mat-icon>
             </a>
           }
-          @if (esAdmin()) {
-            <button mat-icon-button class="btn-eliminar" (click)="eliminarInspeccion(element.idInspection)" title="Eliminar">
+          @if (puedeEscribir()) {
+            <button mat-icon-button class="btn-eliminar" (click)="eliminarInspeccion(element.idInspection)" [title]=" 'Eliminar' | translate " [attr.aria-label]=" 'Eliminar' | translate ">
               <mat-icon>delete</mat-icon>
             </button>
           }
@@ -64,13 +76,13 @@
     </table>
     <mat-paginator [length]="filasFiltradas.length" [pageSize]="tamPagina" [pageIndex]="paginaActual"
       [hidePageSize]="true" [showFirstLastButtons]="true" (page)="cambiarPagina($event)"
-      aria-label="Cambiar de página"></mat-paginator>
+      [attr.aria-label]=" 'Cambiar de página' | translate "></mat-paginator>
     } @else if (dataSource.length > 0) {
-    <p>No se encontraron inspecciones con ese texto.</p>
+    <p>{{ 'No se encontraron inspecciones con ese texto.' | translate }}</p>
     } @else if (cargando) {
-    <p>Cargando…</p>
+    <p>{{ 'Cargando…' | translate }}</p>
     } @else {
-    <p>No hay registros disponibles.</p>
+    <p>{{ 'No hay registros disponibles.' | translate }}</p>
     }
   </div>
 </div>

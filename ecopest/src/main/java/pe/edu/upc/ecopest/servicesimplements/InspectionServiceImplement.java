@@ -1,6 +1,7 @@
 package pe.edu.upc.ecopest.servicesimplements;
 
 import org.springframework.stereotype.Service;
+import pe.edu.upc.ecopest.security.CompanyAccess;
 import org.springframework.transaction.annotation.Transactional;
 import pe.edu.upc.ecopest.entities.Inspection;
 import pe.edu.upc.ecopest.repositories.IInspectionRepository;
@@ -12,9 +13,11 @@ import java.util.Optional;
 public class InspectionServiceImplement implements IInspectionService {
 
     private final IInspectionRepository repository;
+    private final CompanyAccess companyAccess;
 
-    public InspectionServiceImplement(IInspectionRepository repository) {
+    public InspectionServiceImplement(IInspectionRepository repository, CompanyAccess companyAccess) {
         this.repository = repository;
+        this.companyAccess = companyAccess;
     }
 
     @Override
@@ -24,17 +27,20 @@ public class InspectionServiceImplement implements IInspectionService {
 
     @Override
     public List<Inspection> list() {
-        return repository.findAll();
+        return companyAccess.read(() -> repository.findAll(),
+                repository::listForCompany, List.of());
     }
 
     @Override
     public List<Inspection> listByStatus(String status) {
-        return repository.findByStatus(status);
+        return companyAccess.read(() -> repository.findByStatus(status),
+                companyId -> repository.listByStatusForCompany(companyId, status), List.of());
     }
 
     @Override
     public Optional<Inspection> findById(Long id) {
-        return repository.findById(id);
+        return companyAccess.read(() -> repository.findById(id),
+                companyId -> repository.findByIdForCompany(companyId, id), Optional.empty());
     }
 
     @Override
@@ -49,12 +55,13 @@ public class InspectionServiceImplement implements IInspectionService {
 
     @Override
     public List<Object[]> countInspectionsByCompany() {
-        return repository.countInspectionsByCompany();
+        return companyAccess.read(repository::countInspectionsByCompany, repository::countInspectionsByCompanyForCompany, List.of());
     }
 
     @Override
     public List<Inspection> findWithPendingIncidentsByCompany(String incidentStatus, String companyName) {
-        return repository.findWithPendingIncidentsByCompany(incidentStatus, companyName);
+        return companyAccess.read(() -> repository.findWithPendingIncidentsByCompany(incidentStatus, companyName),
+                companyId -> repository.findWithPendingIncidentsByCompanyForCompany(companyId, incidentStatus, companyName), List.of());
     }
 
     @Override

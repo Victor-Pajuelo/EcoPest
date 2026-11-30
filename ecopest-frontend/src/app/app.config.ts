@@ -1,5 +1,7 @@
+import { TitleStrategy } from '@angular/router';
+import { LocalizedTitle } from './services/localized-title';
 import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './interceptors/authinterceptor';
 import { MatPaginatorIntl } from '@angular/material/paginator';
@@ -13,11 +15,13 @@ import { registerLocaleData } from '@angular/common';
 import localeEsPe from '@angular/common/locales/es-PE';
 
 registerLocaleData(localeEsPe);
+registerLocaleData(localeEsPe, 'es-419');
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    { provide: TitleStrategy, useClass: LocalizedTitle },
+    provideRouter(routes, withInMemoryScrolling({ anchorScrolling: 'enabled' })),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     provideCharts(withDefaultRegisterables()),
     { provide: MatPaginatorIntl, useClass: Paginadorespanol },

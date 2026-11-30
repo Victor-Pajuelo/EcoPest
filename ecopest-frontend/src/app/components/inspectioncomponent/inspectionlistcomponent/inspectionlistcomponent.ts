@@ -1,3 +1,7 @@
+import { FormsModule } from '@angular/forms';
+import { inject } from '@angular/core';
+import { LanguageService } from '../../../services/language';
+import { TranslatePipe } from '../../../services/language';
 import { Confirmservice } from '../../confirmdialog/confirmdialog'
 import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
@@ -14,20 +18,18 @@ import { Userservice } from '../../../services/userservice';
 
 @Component({
   selector: 'app-inspectionlistcomponent',
-  imports: [DatePipe, MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, RouterLink],
+  imports: [FormsModule, TranslatePipe, DatePipe, MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, RouterLink],
   templateUrl: './inspectionlistcomponent.html',
   styleUrl: './inspectionlistcomponent.css',
 })
 export class Inspectionlistcomponent implements OnInit {
+  readonly language = inject(LanguageService);
 
   // ADMIN y SUPERVISOR pueden registrar y editar; solo ADMIN elimina
   puedeEscribir(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN', 'ROLE_SUPERVISOR');
+    return this.loginS.puedeGestionarDatos();
   }
 
-  esAdmin(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN');
-  }
 
   // Tester y Cliente solo leen: no ven la columna de Acciones (quedaria vacia)
   get displayedColumns(): string[] {
@@ -38,6 +40,14 @@ export class Inspectionlistcomponent implements OnInit {
   }
   dataSource: InspectionDTO[] = []
   cargando: boolean = true
+  filtroBusinessEntityId = ''
+  get opcionesBusinessEntityId(): string[] {
+    return [...new Set(this.dataSource.map(item => String(item.businessEntityId ?? '')).filter(Boolean))].sort()
+  }
+  filtroStatus = ''
+  get opcionesStatus(): string[] {
+    return [...new Set(this.dataSource.map(item => String(item.status ?? '')).filter(Boolean))].sort()
+  }
   terminoBusqueda: string = ''
   // Paginacion: 5 registros por pagina
   readonly tamPagina: number = 5
@@ -87,7 +97,7 @@ export class Inspectionlistcomponent implements OnInit {
   }
 
   eliminarInspeccion(id: number): void {
-    this.confirmS.preguntar(`¿Seguro que deseas eliminar la inspección #${id}? Esta acción no se puede deshacer.`).subscribe(ok => {
+    this.confirmS.preguntar(id).subscribe(ok => {
       if (!ok) {
         return
       }
@@ -134,25 +144,23 @@ export class Inspectionlistcomponent implements OnInit {
 
   get filasFiltradas(): InspectionDTO[] {
     const termino = this.terminoBusqueda.trim().toLocaleLowerCase()
-    if (!termino) {
-      return this.dataSource
-    }
-
     return this.dataSource.filter(inspeccion =>
-      [
+      (!this.filtroBusinessEntityId || String(inspeccion.businessEntityId ?? '') === this.filtroBusinessEntityId) &&
+      (!this.filtroStatus || String(inspeccion.status ?? '') === this.filtroStatus) &&
+      (!termino || [
         inspeccion.idInspection,
         inspeccion.inspectionDate,
         inspeccion.status,
         inspeccion.observations,
         this.nombreEmpresa(inspeccion.businessEntityId),
         this.nombreUsuario(inspeccion.userId)
-      ].some(valor => String(valor ?? '').toLocaleLowerCase().includes(termino))
+      ].some(valor => String(valor ?? '').toLocaleLowerCase().includes(termino)))
     )
   }
 
   nombreEmpresa(id: number | null): string {
     const x = this.empresas.find(item => item.idBusinessEntity === id)
-    return x ? x.name : ''
+    return x ? (x.companyName || x.name) : ''
   }
 
   nombreUsuario(id: number | null): string {

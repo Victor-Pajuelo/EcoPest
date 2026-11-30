@@ -1,3 +1,7 @@
+import { Router } from '@angular/router';
+import { CalendarHeader } from '../../../services/calendar-header';
+import { provideLocalizedCalendar } from '../../../services/localized-calendar';
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
@@ -5,7 +9,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { IncidentDTO } from '../../../models/IncidentDTO';
 import { Incidentservice } from '../../../services/incidentservice';
 import { Inspectionservice } from '../../../services/inspectionservice';
@@ -13,12 +16,13 @@ import { Pestservice } from '../../../services/pestservice';
 
 @Component({
   selector: 'app-incidentinsertcomponent',
-  imports: [ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatDatepickerModule],
+  imports: [TranslatePipe, ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatDatepickerModule],
   templateUrl: './incidentinsertcomponent.html',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideLocalizedCalendar()],
   styleUrl: './incidentinsertcomponent.css',
 })
 export class Incidentinsertcomponent implements OnInit {
+  readonly calendarHeader = CalendarHeader;
 
   form: any
   mensaje: string = ''
@@ -32,6 +36,7 @@ export class Incidentinsertcomponent implements OnInit {
   plagas: any[] = []
 
   constructor(
+    private router: Router,
     private s: Incidentservice,
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef,
@@ -83,9 +88,7 @@ export class Incidentinsertcomponent implements OnInit {
 
     this.s.insertIncident(dto).subscribe({
       next: () => {
-        this.mensaje = 'Registro guardado correctamente!!'
-        this.form.reset({incidentDate: new Date()})
-        this.cdr.detectChanges()
+        void this.router.navigateByUrl('/incidentes/listar')
       },
       error: (error) => {
         this.mensaje = 'Error al registrar!!'

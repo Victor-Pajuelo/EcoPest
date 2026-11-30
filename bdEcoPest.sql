@@ -29,6 +29,7 @@ CREATE TABLE business_entities (
 );
 GO
 
+-- 10A: users.id_business_entity es la relacion usada para limitar el acceso de CLIENTE.
 CREATE TABLE users (
     id_user BIGINT IDENTITY(1,1) PRIMARY KEY,
     name VARCHAR(60) NOT NULL,

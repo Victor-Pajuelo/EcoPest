@@ -1,5 +1,6 @@
 package pe.edu.upc.ecopest.dtos;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -7,10 +8,8 @@ import java.time.LocalDate;
 
 public class InspectionDTO {
     private Long idInspection;
-    @NotNull(message = "The inspection date is required")
     private LocalDate inspectionDate;
-    @NotBlank(message = "The inspection status is required")
-    @Pattern(regexp = "PROGRAMADA|REALIZADA", message = "The inspection status must be PROGRAMADA or REALIZADA")
+    @Pattern(regexp = "Scheduled|Completed|Cancelled|PROGRAMADA|REALIZADA|CANCELADA", message = "Invalid status")
     private String status;
     @NotBlank(message = "The observations are required")
     private String observations;
@@ -31,4 +30,14 @@ public class InspectionDTO {
     public void setBusinessEntityId(Long businessEntityId) { this.businessEntityId = businessEntityId; }
     public Long getUserId() { return userId; }
     public void setUserId(Long userId) { this.userId = userId; }
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String businessEntityName;
+
+    public String getBusinessEntityName() { return businessEntityName; }
+    public void setBusinessEntityName(String businessEntityName) { this.businessEntityName = businessEntityName; }
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String userName;
+
+    public String getUserName() { return userName; }
+    public void setUserName(String userName) { this.userName = userName; }
 }

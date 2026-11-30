@@ -46,6 +46,8 @@ class SecurityRulesTest {
 
     @Test
     void loginYSwaggerSonPublicos() throws Exception {
+        assertEquals(200, status(get("/"), null));
+        assertEquals(200, status(get("/api"), null));
         assertNotEquals(401, status(post("/login"), null));
         assertEquals(200, status(get("/v3/api-docs"), null));
     }
@@ -60,27 +62,33 @@ class SecurityRulesTest {
     }
 
     @Test
-    void soloAdminRegistraYEditaEmpresas() throws Exception {
-        assertEquals(403, status(post("/api/business-entities"), "ROLE_SUPERVISOR"));
-        assertEquals(403, status(put("/api/business-entities"), "ROLE_SUPERVISOR"));
-        assertEquals(403, status(post("/api/business-entities"), "ROLE_TESTER"));
-        assertEquals(403, status(put("/api/business-entities"), "ROLE_CLIENTE"));
-        assertNotEquals(403, status(post("/api/business-entities"), "ROLE_ADMIN"));
-        assertNotEquals(403, status(put("/api/business-entities"), "ROLE_ADMIN"));
+    void equipoGestionaDatosDeNegocio() throws Exception {
+        for (String role : new String[]{"ROLE_ADMIN", "ROLE_SUPERVISOR", "ROLE_TESTER"}) {
+            assertNotEquals(403, status(post("/api/business-entities"), role));
+            assertNotEquals(403, status(put("/api/pest-types"), role));
+            assertNotEquals(403, status(delete("/api/incidents/999"), role));
+            assertEquals(200, status(get("/api/users"), role));
+        }
     }
 
     @Test
-    void supervisorRegistraYEditaPlagasPeroNoLasElimina() throws Exception {
-        assertNotEquals(403, status(post("/api/pest-types"), "ROLE_SUPERVISOR"));
-        assertNotEquals(403, status(put("/api/pest-types"), "ROLE_SUPERVISOR"));
-        assertEquals(403, status(delete("/api/pest-types/1"), "ROLE_SUPERVISOR"));
-        assertEquals(403, status(post("/api/pest-types"), "ROLE_TESTER"));
+    void clienteSoloLeeYUnaCuentaDesconocidaNoRecibeDatos() throws Exception {
+        String client = "ROLE_CLIENTE";
+        assertEquals(403, status(post("/api/recommendations/generate?incidentId=1"), client));
+        assertEquals(403, status(put("/api/incidents"), client));
+        assertEquals(403, status(delete("/api/incidents/1"), client));
+        assertEquals(403, status(get("/api/users"), client));
+        assertEquals(403, status(get("/api/roles"), client));
+        assertEquals(200, status(get("/api/weather-data/averages"), client));
+        assertEquals(404, status(get("/api/incidents/1"), client));
+        mockMvc.perform(get("/api/incidents/counts").header("Authorization", bearer(client)))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("[]"));
     }
 
     @Test
-    void usuariosYRolesSoloAdmin() throws Exception {
-        assertEquals(403, status(get("/api/users"), "ROLE_SUPERVISOR"));
-        assertEquals(403, status(get("/api/roles"), "ROLE_TESTER"));
-        assertNotEquals(403, status(get("/api/roles"), "ROLE_ADMIN"));
+    void soloAdminAdministraCuentasYPrivilegios() throws Exception {
+        assertEquals(403, status(put("/api/users"), "ROLE_SUPERVISOR"));
+        assertEquals(403, status(post("/api/roles"), "ROLE_TESTER"));
+        assertNotEquals(403, status(put("/api/users"), "ROLE_ADMIN"));
     }
 }

@@ -1,49 +1,49 @@
 <div class="container">
   <div>
-    <h2>Actualizar Clima</h2>
+    <h1>{{ 'Actualizar Clima' | translate }}</h1>
   </div>
   <div>
     <form [formGroup]="form" (ngSubmit)="actualizarClima()">
       <mat-form-field>
-        <mat-label>Fecha</mat-label>
+        <mat-label>{{ 'Fecha' | translate }}</mat-label>
         <input matInput [matDatepicker]="picker_date" formControlName="date">
-        <mat-hint>MM/DD/YYYY</mat-hint>
+        <mat-hint>{{ 'DD/MM/AAAA' | translate }}</mat-hint>
         <mat-datepicker-toggle matIconSuffix [for]="picker_date"></mat-datepicker-toggle>
-        <mat-datepicker #picker_date></mat-datepicker>
-              <mat-error>@if (form.get('date')?.hasError('required')) { Este campo es obligatorio } @else { El formato no es válido }</mat-error>
+        <mat-datepicker [calendarHeaderComponent]="calendarHeader" #picker_date></mat-datepicker>
+              <mat-error>@if (form.get('date')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field class="example-full-width">
-        <mat-label>Temperatura (°C)</mat-label>
+        <mat-label>{{ 'Temperatura (°C)' | translate }}</mat-label>
         <input matInput type="number" step="0.1" formControlName="temperature">
-              <mat-error>@if (form.get('temperature')?.hasError('required')) { Este campo es obligatorio } @else { El formato no es válido }</mat-error>
+              <mat-error>@if (form.get('temperature')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field class="example-full-width">
-        <mat-label>Humedad (%)</mat-label>
+        <mat-label>{{ 'Humedad (%)' | translate }}</mat-label>
         <input matInput type="number" step="0.1" formControlName="humidity">
-              <mat-error>@if (form.get('humidity')?.hasError('required')) { Este campo es obligatorio } @else { El formato no es válido }</mat-error>
+              <mat-error>@if (form.get('humidity')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field class="example-full-width">
-        <mat-label>Fuente</mat-label>
+        <mat-label>{{ 'Fuente' | translate }}</mat-label>
         <input matInput type="text" formControlName="source">
-              <mat-error>@if (form.get('source')?.hasError('required')) { Este campo es obligatorio } @else { El formato no es válido }</mat-error>
+              <mat-error>@if (form.get('source')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field>
-        <mat-label>Empresa</mat-label>
+        <mat-label>{{ 'Empresa' | translate }}</mat-label>
         <mat-select formControlName="businessEntityId">
           @for (o of empresas; track o.idBusinessEntity) {
           <mat-option [value]="o.idBusinessEntity">{{ o.name }}</mat-option>
           }
         </mat-select>
-              <mat-error>@if (form.get('businessEntityId')?.hasError('required')) { Este campo es obligatorio } @else { El formato no es válido }</mat-error>
+              <mat-error>@if (form.get('businessEntityId')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
 
-      <button matButton type="submit">Actualizar</button>
+      <button matButton type="submit">{{ 'Actualizar' | translate }}</button>
     </form>
-    <p>{{ mensaje }}</p>
+    <p aria-live="polite">{{ (mensaje) | translate }}</p>
   </div>
 </div>

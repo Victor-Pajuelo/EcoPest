@@ -5,13 +5,24 @@ import java.time.LocalDate;
 
 public class WeatherDataDTO {
     private Long idWeatherData;
-    @NotNull(message = "The date is required")
     private LocalDate date;
     private Double temperature;
     private Double humidity;
     private String source;
     @NotNull(message = "The business entity id is required")
     private Long businessEntityId;
+
+    public record Company(Long idBusinessEntity, String name, String companyName) {}
+
+    private String companyName;
+    private Company businessEntity;
+
+    public LocalDate getRecordDate() { return date; }
+    public void setRecordDate(LocalDate recordDate) { if (date == null) date = recordDate; }
+    public String getCompanyName() { return companyName; }
+    public void setCompanyName(String companyName) { this.companyName = companyName; }
+    public Company getBusinessEntity() { return businessEntity; }
+    public void setBusinessEntity(Company businessEntity) { this.businessEntity = businessEntity; }
 
     public Long getIdWeatherData() { return idWeatherData; }
     public void setIdWeatherData(Long idWeatherData) { this.idWeatherData = idWeatherData; }

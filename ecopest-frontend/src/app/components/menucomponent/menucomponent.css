@@ -82,3 +82,9 @@ mat-toolbar mat-icon {
 .rol {
   font-weight: 700;
 }
+
+@media (max-width: 360px) {
+  mat-toolbar { height: auto; flex-wrap: wrap; padding: 8px; gap: 4px; }
+  mat-toolbar button { flex: 0 0 calc(25% - 3px); min-width: 0; }
+  .spacer { display: none; }
+}
