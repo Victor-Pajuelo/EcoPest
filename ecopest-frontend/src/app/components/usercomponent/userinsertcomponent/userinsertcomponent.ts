@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
@@ -12,7 +13,7 @@ import { Businessservice } from '../../../services/businessservice';
 
 @Component({
   selector: 'app-userinsertcomponent',
-  imports: [ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatCheckboxModule],
+  imports: [TranslatePipe, ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatCheckboxModule],
   templateUrl: './userinsertcomponent.html',
   styleUrl: './userinsertcomponent.css',
 })

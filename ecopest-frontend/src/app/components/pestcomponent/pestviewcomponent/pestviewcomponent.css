@@ -10,7 +10,7 @@
   box-sizing: border-box;
 }
 
-h2 {
+h1 {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -50,7 +50,7 @@ p {
 .fuente {
   display: block;
   text-align: center;
-  color: #888888;
+  color: #595959888;
   font-size: 12px;
   margin: 6px 0 4px;
 }

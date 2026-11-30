@@ -1,3 +1,6 @@
+import { inject } from '@angular/core';
+import { LanguageService } from '../../../services/language';
+import { TranslatePipe } from '../../../services/language';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -16,11 +19,12 @@ import { RecommendationDTO } from '../../../models/RecommendationDTO';
 /** Recomendaciones agrupadas por empresa: empresa -> incidentes -> recomendaciones, con boton de IA en cada incidente. */
 @Component({
   selector: 'app-recommendationbybusinesscomponent',
-  imports: [DatePipe, RouterLink, MatIconModule, MatButtonModule, MatExpansionModule],
+  imports: [TranslatePipe, DatePipe, RouterLink, MatIconModule, MatButtonModule, MatExpansionModule],
   templateUrl: './recommendationbybusinesscomponent.html',
   styleUrl: './recommendationbybusinesscomponent.css',
 })
 export class Recommendationbybusinesscomponent implements OnInit {
+  readonly language = inject(LanguageService);
 
   empresas: any[] = []
   inspecciones: any[] = []
@@ -45,7 +49,7 @@ export class Recommendationbybusinesscomponent implements OnInit {
 
   // ADMIN y SUPERVISOR pueden generar con IA (igual que el back)
   puedeEscribir(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN', 'ROLE_SUPERVISOR')
+    return this.loginS.puedeGestionarDatos()
   }
 
   ngOnInit(): void {

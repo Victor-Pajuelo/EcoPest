@@ -1,162 +1,46 @@
-:host {
-  display: block;
-  padding: 25px;
-  font-family: Arial, sans-serif;
-  background-color: #f5f7f5;
-  min-height: 80vh;
-  box-sizing: border-box;
-}
-
-.container {
-  max-width: 1100px;
-  margin: 25px auto;
-  padding: 30px 35px;
-  background-color: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.09);
-  box-sizing: border-box;
-}
-
-h2 {
-  text-align: center;
-  color: #067a37;
-  font-size: 26px;
-  font-weight: bold;
-  margin: 5px 0 25px;
-  padding-bottom: 15px;
-  border-bottom: 2px solid #067a37;
-}
-
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 18px;
-  margin-bottom: 35px;
-}
-
-.kpi {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 20px 15px;
-  background-color: #f5f7f5;
-  border-radius: 12px;
-  border: 1px solid #e0e6e0;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.kpi:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 18px rgba(10, 174, 78, 0.18);
-  border-color: #067a37;
-}
-
-.kpi mat-icon {
-  color: #067a37;
-  transform: scale(1.4);
-  margin-bottom: 8px;
-  transition: transform 0.2s ease;
-}
-
-.kpi:hover mat-icon {
-  transform: scale(1.6);
-}
-
-.kpi .numero {
-  font-size: 32px;
-  font-weight: bold;
-  color: #222;
-}
-
-.kpi .texto {
-  font-size: 14px;
-  color: #666;
-}
-
-.graficos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-  gap: 30px;
-  margin-bottom: 35px;
-}
-
-.grafico h3,
-.tabla-clima h3 {
-  color: #067a37;
-  font-size: 18px;
-  margin-bottom: 15px;
-}
-
-.fila {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.etiqueta {
-  width: 130px;
-  font-size: 13px;
-  color: #444;
-  text-align: right;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.barra-fondo {
-  flex: 1;
-  background-color: #e8ede8;
-  border-radius: 6px;
-  height: 18px;
-  overflow: hidden;
-}
-
-.barra {
-  height: 100%;
-  background-color: #067a37;
-  border-radius: 6px;
-  transition: width 0.5s ease, background-color 0.2s ease;
-}
-
-.fila:hover .barra {
-  background-color: #089043;
-}
-
-.valor {
-  width: 30px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #222;
-}
-
-.vacio {
-  color: #999;
-  font-size: 14px;
-}
-
-.tabla-clima table {
-  width: 100%;
-  background-color: white;
-}
-
-.tabla-clima th {
-  color: #067a37;
-  font-weight: 600;
-}
-
-.tabla-clima tr:hover td {
-  background-color: #f1f8f3;
-}
-
-@media (max-width: 700px) {
-  :host { padding: 12px; }
-  .container { padding: 20px 16px; }
+:host { display: block; min-height: 100vh; background: #f5f7f5; font-family: Arial, sans-serif; }
+.container { width: calc(100% - 48px); max-width: 1600px; margin: 24px auto; padding: 28px; background: #fff; border: 1px solid #e0e6e0; border-radius: 12px; box-sizing: border-box; }
+h1 { margin: 0 0 24px; color: #067a37; font-size: 28px; line-height: 1.25; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+.kpi { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 12px; min-width: 0; background: #f5f7f5; border: 1px solid #dce6de; border-radius: 10px; }
+.kpi mat-icon { color: #067a37; width: 30px; height: 30px; font-size: 30px; }
+.numero { font-size: 30px; font-weight: bold; line-height: 1.1; color: #222; }
+.texto { font-size: 14px; color: #555; text-align: center; overflow-wrap: anywhere; }
+.graficos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 24px; }
+.grafico, .tabla-clima { min-width: 0; padding: 20px; border: 1px solid #e0e6e0; border-radius: 10px; }
+h2 { margin: 0 0 20px; color: #067a37; font-size: 18px; line-height: 1.4; }
+.fila { display: grid; grid-template-columns: minmax(130px, 40%) minmax(0, 1fr) 24px; align-items: center; gap: 12px; margin-bottom: 16px; }
+.fila:last-child { margin-bottom: 0; }
+.etiqueta { font-size: 14px; color: #444; line-height: 1.4; overflow-wrap: anywhere; }
+.barra-fondo { background: #e8ede8; height: 16px; border-radius: 5px; overflow: hidden; }
+.barra { height: 100%; background: #067a37; border-radius: 5px; }
+.valor { text-align: right; font-size: 14px; font-weight: bold; color: #222; }
+.vacio { margin: 0; color: #666; font-size: 14px; }
+.tabla-clima table { width: 100%; table-layout: fixed; background: #fff; }
+.tabla-clima th, .tabla-clima td { padding: 14px 12px; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+.tabla-clima th { color: #067a37; font-weight: bold; background: #f5f7f5; }
+.tabla-clima .mat-column-empresa { width: 46%; }
+.tabla-clima .mat-column-temperatura, .tabla-clima .mat-column-humedad { width: 27%; text-align: right; }
+.tabla-clima tr:hover td { background: #f5f7f5; }
+@media (max-width: 1000px) {
+  .container { padding: 24px; }
   .graficos { grid-template-columns: 1fr; }
 }
-
+@media (max-width: 700px) {
+  .container { width: calc(100% - 24px); margin: 16px auto; padding: 16px; }
+  h1 { font-size: 24px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grafico, .tabla-clima { padding: 16px; }
+  .tabla-clima th, .tabla-clima td { padding: 12px 8px; font-size: 12px; }
+}
 @media (max-width: 480px) {
-  .etiqueta { width: 90px; }
-  .kpi .numero { font-size: 26px; }
+  h2 { font-size: 17px; }
+  .fila { grid-template-columns: minmax(0, 1fr) 24px; gap: 6px 10px; margin-bottom: 18px; }
+  .etiqueta { grid-column: 1 / -1; }
+  .grafico, .tabla-clima { padding: 12px; }
+  .tabla-clima .mat-column-empresa { width: 42%; }
+  .tabla-clima .mat-column-temperatura, .tabla-clima .mat-column-humedad { width: 29%; }
+}
+@media (max-width: 360px) {
+  .texto { font-size: 12px; }
 }

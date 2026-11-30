@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { LanguageService, TranslatePipe } from '../../services/language';
+import { Component, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -8,7 +9,7 @@ import { Loginservice } from '../../services/loginservice';
 
 @Component({
   selector: 'app-menucomponent',
-  imports: [
+  imports: [TranslatePipe, 
     MatIconModule,
     MatButtonModule,
     MatToolbarModule,
@@ -18,11 +19,12 @@ import { Loginservice } from '../../services/loginservice';
   styleUrl: './menucomponent.css',
 })
 export class Menucomponent {
+  private readonly language = inject(LanguageService);
   constructor(private loginS: Loginservice) {}
 
   // ADMIN y SUPERVISOR pueden registrar y editar
   puedeEscribir(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN', 'ROLE_SUPERVISOR');
+    return this.loginS.puedeGestionarDatos();
   }
 
   // Solo ADMIN ve Usuarios y Roles
@@ -47,6 +49,8 @@ export class Menucomponent {
   }
 
   cerrarSesion(): void {
-    this.loginS.logout();
+    if (window.confirm(this.language.translate('¿Cerrar sesión?'))) {
+      this.loginS.logout();
+    }
   }
 }

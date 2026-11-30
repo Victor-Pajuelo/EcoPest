@@ -1,3 +1,5 @@
+import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '../../../services/language';
 import { Confirmservice } from '../../confirmdialog/confirmdialog'
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -13,7 +15,7 @@ import { Userservice } from '../../../services/userservice';
 
 @Component({
   selector: 'app-recommendationlistcomponent',
-  imports: [MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, RouterLink],
+  imports: [FormsModule, TranslatePipe, MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, RouterLink],
   templateUrl: './recommendationlistcomponent.html',
   styleUrl: './recommendationlistcomponent.css',
 })
@@ -21,16 +23,21 @@ export class Recommendationlistcomponent implements OnInit {
 
   // ADMIN y SUPERVISOR pueden registrar y editar; solo ADMIN elimina
   puedeEscribir(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN', 'ROLE_SUPERVISOR');
+    return this.loginS.puedeGestionarDatos();
   }
 
-  esAdmin(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN');
-  }
 
-  displayedColumns: string[] = ['C2', 'C3', 'C4', 'C5', 'C6', 'C7']
+  displayedColumns: string[] = ['empresa', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7']
   dataSource: RecommendationDTO[] = []
   cargando: boolean = true
+  filtroStatus = ''
+  get opcionesStatus(): string[] {
+    return [...new Set(this.dataSource.map(item => String(item.status ?? '')).filter(Boolean))].sort()
+  }
+  filtroOrigin = ''
+  get opcionesOrigin(): string[] {
+    return [...new Set(this.dataSource.map(item => String(item.origin ?? '')).filter(Boolean))].sort()
+  }
   terminoBusqueda: string = ''
   // Paginacion: 5 registros por pagina
   readonly tamPagina: number = 5
@@ -108,12 +115,11 @@ export class Recommendationlistcomponent implements OnInit {
 
   get filasFiltradas(): RecommendationDTO[] {
     const termino = this.terminoBusqueda.trim().toLocaleLowerCase()
-    if (!termino) {
-      return this.dataSource
-    }
-
     return this.dataSource.filter(recomendacion =>
-      [
+      (!this.filtroStatus || String(recomendacion.status ?? '') === this.filtroStatus) &&
+      (!this.filtroOrigin || String(recomendacion.origin ?? '') === this.filtroOrigin) &&
+      (!termino || [
+        recomendacion.companyName,
         recomendacion.idRecommendation,
         recomendacion.description,
         recomendacion.origin,
@@ -121,12 +127,12 @@ export class Recommendationlistcomponent implements OnInit {
         recomendacion.generationDate,
         this.nombreIncidente(recomendacion.incidentId),
         this.nombreUsuario(recomendacion.responsibleUserId)
-      ].some(valor => String(valor ?? '').toLocaleLowerCase().includes(termino))
+      ].some(valor => String(valor ?? '').toLocaleLowerCase().includes(termino)))
     )
   }
 
   eliminarRecomendacion(id: number): void {
-    this.confirmS.preguntar(`¿Seguro que deseas eliminar la recomendación #${id}? Esta acción no se puede deshacer.`).subscribe(ok => {
+    this.confirmS.preguntar(id).subscribe(ok => {
       if (!ok) {
         return
       }
@@ -150,6 +156,7 @@ export class Recommendationlistcomponent implements OnInit {
   }
 
   nombreUsuario(id: number | null): string {
+    if (id == null) return 'Sin asignar'
     const x = this.usuarios.find(item => item.idUser === id)
     return x ? x.name : ''
   }

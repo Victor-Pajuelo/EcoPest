@@ -1,3 +1,6 @@
+import { CalendarHeader } from '../../../services/calendar-header';
+import { provideLocalizedCalendar } from '../../../services/localized-calendar';
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
@@ -5,7 +8,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { InspectionDTO } from '../../../models/InspectionDTO';
 import { Inspectionservice } from '../../../services/inspectionservice';
 import { Businessservice } from '../../../services/businessservice';
@@ -13,12 +15,13 @@ import { Userservice } from '../../../services/userservice';
 
 @Component({
   selector: 'app-inspectioninsertcomponent',
-  imports: [ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatDatepickerModule],
+  imports: [TranslatePipe, ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatDatepickerModule],
   templateUrl: './inspectioninsertcomponent.html',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideLocalizedCalendar()],
   styleUrl: './inspectioninsertcomponent.css',
 })
 export class Inspectioninsertcomponent implements OnInit {
+  readonly calendarHeader = CalendarHeader;
 
   form: any
   mensaje: string = ''

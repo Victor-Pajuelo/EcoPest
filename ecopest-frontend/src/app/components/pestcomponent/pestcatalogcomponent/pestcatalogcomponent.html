@@ -1,18 +1,21 @@
-<main class="container">
-  <h1><mat-icon>bug_report</mat-icon> Catálogo de plagas</h1>
-  <p class="ayuda">Toca una plaga para ver su ficha: foto, riesgo y control recomendado.</p>
+<section class="container">
+  <h1><mat-icon>bug_report</mat-icon> {{ 'Catálogo de plagas' | translate }}</h1>
+  <p class="ayuda">{{ 'Toca una plaga para ver su ficha: foto, riesgo y control recomendado.' | translate }}</p>
   @if (puedeEscribir()) {
     <div class="acciones">
-      <a mat-stroked-button routerLink="/plagas/identificar"><mat-icon>photo_camera</mat-icon> Identificar por foto</a>
-      <a mat-stroked-button routerLink="/plagas/listar"><mat-icon>list</mat-icon> Ver como lista</a>
+      <a mat-stroked-button routerLink="/plagas/identificar"><mat-icon>photo_camera</mat-icon> {{ 'Identificar por foto' | translate }}</a>
+      <a mat-stroked-button routerLink="/plagas/listar"><mat-icon>list</mat-icon> {{ 'Ver como lista' | translate }}</a>
     </div>
   }
-  <p class="mensaje" aria-live="polite">{{ mensaje }}</p>
+  <p class="mensaje" aria-live="polite">{{ (mensaje) | translate }}</p>
 
+  @if (fotosNoDisponibles) {
+    <p role="status">{{ 'La información de iNaturalist no está disponible por el momento.' | translate }}</p>
+  }
   @if (cargando) {
-    <p class="estado">Cargando…</p>
+    <p class="estado">{{ 'Cargando…' | translate }}</p>
   } @else if (plagas.length === 0) {
-    <p class="estado">No hay plagas registradas.</p>
+    <p class="estado">{{ 'No hay plagas registradas.' | translate }}</p>
   } @else {
     <div class="rejilla">
       @for (p of plagas; track p.idPestType) {
@@ -24,7 +27,10 @@
             <span class="sin-foto"><mat-icon>bug_report</mat-icon></span>
           }
           <strong>{{ p.name }}</strong>
-          <span class="chip" [class]="'chip ' + claseRiesgo(p.riskLevel)">{{ p.riskLevel }}</span>
+          @if (nombresCientificos[p.idPestType!]) {
+            <i>{{ nombresCientificos[p.idPestType!] }}</i>
+          }
+          <span class="chip" [class]="'chip ' + claseRiesgo(p.riskLevel)">{{ (p.riskLevel) | translate }}</span>
         </button>
       }
     </div>
@@ -35,31 +41,33 @@
       <div class="ficha-foto">
         @if (fotos[p.idPestType!]) {
           <img [src]="fotos[p.idPestType!]" [alt]="p.name">
-          <small>Foto referencial de iNaturalist</small>
+          <small>{{ 'Foto referencial de iNaturalist.' | translate }} {{ autores[p.idPestType!] }}
+            @if (fuentes[p.idPestType!]) { <a [href]="fuentes[p.idPestType!]" target="_blank" rel="noopener">{{ 'Fuente' | translate }}</a> }
+          </small>
         } @else {
           <span class="sin-foto grande"><mat-icon>bug_report</mat-icon></span>
         }
       </div>
       <div class="ficha-datos">
         <h2>{{ p.name }}</h2>
-        <p><span class="chip" [class]="'chip ' + claseRiesgo(p.riskLevel)">Riesgo {{ p.riskLevel }}</span></p>
-        <h3>Descripción</h3>
+        <p><span class="chip" [class]="'chip ' + claseRiesgo(p.riskLevel)">{{ 'Riesgo' | translate }} {{ (p.riskLevel) | translate }}</span></p>
+        <h3>{{ 'Descripción' | translate }}</h3>
         <p>{{ p.description }}</p>
-        <h3>Control recomendado</h3>
+        <h3>{{ 'Control recomendado' | translate }}</h3>
         @if (controles[p.idPestType!]) {
           <p class="control">{{ controles[p.idPestType!] }}</p>
-          <small>Respuesta generada por IA (Gemini). Verifique con un técnico antes de aplicar.</small>
+          <small>{{ 'Respuesta generada por IA (Gemini). Verifique con un técnico antes de aplicar.' | translate }}</small>
         } @else if (puedeEscribir()) {
           <button mat-flat-button class="btn-control" (click)="verControl()" [disabled]="consultando">
-            <mat-icon>auto_awesome</mat-icon> {{ consultando ? 'Consultando IA…' : 'Ver control recomendado' }}
+            <mat-icon>auto_awesome</mat-icon> {{ (consultando ? 'Consultando IA…' : 'Ver control recomendado') | translate }}
           </button>
         } @else {
-          <p>La consulta de control con IA está disponible para supervisores y administradores.</p>
+          <p>{{ 'La consulta de control con IA está disponible para supervisores y administradores.' | translate }}</p>
         }
         <div class="acciones">
-          <a mat-stroked-button [routerLink]="['/plagas/ver', p.idPestType]"><mat-icon>visibility</mat-icon> Ver detalle</a>
+          <a mat-stroked-button [routerLink]="['/plagas/ver', p.idPestType]"><mat-icon>visibility</mat-icon> {{ 'Ver detalle' | translate }}</a>
         </div>
       </div>
     </section>
   }
-</main>
+</section>

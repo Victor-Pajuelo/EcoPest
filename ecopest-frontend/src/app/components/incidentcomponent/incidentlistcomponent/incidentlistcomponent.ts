@@ -1,3 +1,6 @@
+import { inject } from '@angular/core';
+import { LanguageService } from '../../../services/language';
+import { TranslatePipe } from '../../../services/language';
 import { Confirmservice } from '../../confirmdialog/confirmdialog'
 import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
@@ -17,25 +20,28 @@ import { Businessservice } from '../../../services/businessservice';
 
 @Component({
   selector: 'app-incidentlistcomponent',
-  imports: [DatePipe, MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, RouterLink, FormsModule],
+  imports: [TranslatePipe, DatePipe, MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, RouterLink, FormsModule],
   templateUrl: './incidentlistcomponent.html',
   styleUrl: './incidentlistcomponent.css',
 })
 export class Incidentlistcomponent implements OnInit {
+  incidenteGenerado = 0;
+  readonly language = inject(LanguageService);
 
   // ADMIN y SUPERVISOR pueden registrar y editar; solo ADMIN elimina
   puedeEscribir(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN', 'ROLE_SUPERVISOR');
+    return this.loginS.puedeGestionarDatos();
   }
 
-  esAdmin(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN');
-  }
 
   // La columna ID (C1) no se muestra; el ID se ve en el detalle del incidente
-  displayedColumns: string[] = ['C2', 'C3', 'C4', 'C5', 'C6', 'C7']
+  displayedColumns: string[] = ['empresa', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7']
   dataSource: IncidentDTO[] = []
   cargando: boolean = true
+  filtroStatus = ''
+  get opcionesStatus(): string[] {
+    return [...new Set(this.dataSource.map(item => String(item.status ?? '')).filter(Boolean))].sort()
+  }
   terminoBusqueda: string = ''
   // Paginacion: 5 registros por pagina
   readonly tamPagina: number = 5
@@ -88,15 +94,16 @@ export class Incidentlistcomponent implements OnInit {
         this.cargando = false
         this.dataSource = data
         this.cdr.detectChanges()
-      }, error: err => {
+      }, error: () => {
         this.cargando = false
+        this.mensaje = 'No se pudieron cargar los datos. Intente nuevamente.'
         this.cdr.detectChanges()
       }
     })
   }
 
   eliminarIncidente(id: number): void {
-    this.confirmS.preguntar(`¿Seguro que deseas eliminar el incidente #${id}? Esta acción no se puede deshacer.`).subscribe(ok => {
+    this.confirmS.preguntar(id).subscribe(ok => {
       if (!ok) {
         return
       }
@@ -148,6 +155,7 @@ export class Incidentlistcomponent implements OnInit {
       const coincideEmpresa = !this.filtroEmpresa ||
         String(inspeccion?.businessEntityId ?? '') === this.filtroEmpresa
       const coincideTexto = !termino || [
+        incidente.companyName,
         incidente.idIncident,
         incidente.incidentDate,
         incidente.description,
@@ -155,7 +163,8 @@ export class Incidentlistcomponent implements OnInit {
         this.nombreInspeccion(incidente.inspectionId),
         this.nombrePlaga(incidente.pestTypeId)
       ].some(valor => String(valor ?? '').toLocaleLowerCase().includes(termino))
-      return coincideEmpresa && coincideTexto
+      return coincideEmpresa && coincideTexto &&
+        (!this.filtroStatus || String(incidente.status ?? '') === this.filtroStatus)
     })
   }
 
@@ -169,7 +178,8 @@ export class Incidentlistcomponent implements OnInit {
     this.recommendationS.generateWithAI(id).subscribe({
       next: () => {
         this.generando = false
-        this.mensaje = 'Recomendación generada con IA para el incidente #' + id + '. Puede verla en Recomendaciones > Por empresa.'
+        this.mensaje = 'Recomendación generada con IA para el incidente #{id}. Puede verla en Recomendaciones > Por empresa.'
+        this.incidenteGenerado = id
         this.cdr.detectChanges()
       }, error: err => {
         this.generando = false

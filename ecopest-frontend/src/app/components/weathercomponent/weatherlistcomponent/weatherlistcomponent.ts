@@ -1,3 +1,8 @@
+import { FormsModule } from '@angular/forms';
+﻿import { DecimalPipe } from '@angular/common';
+import { inject } from '@angular/core';
+import { LanguageService } from '../../../services/language';
+import { TranslatePipe } from '../../../services/language';
 import { Confirmservice } from '../../confirmdialog/confirmdialog'
 import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
@@ -15,24 +20,26 @@ import { Businessservice } from '../../../services/businessservice';
 
 @Component({
   selector: 'app-weatherlistcomponent',
-  imports: [DatePipe, MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, MatFormFieldModule, MatSelectModule, RouterLink],
+  imports: [FormsModule, DecimalPipe, TranslatePipe, DatePipe, MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, MatFormFieldModule, MatSelectModule, RouterLink],
   templateUrl: './weatherlistcomponent.html',
   styleUrl: './weatherlistcomponent.css',
 })
 export class Weatherlistcomponent implements OnInit {
+  readonly language = inject(LanguageService);
 
   // ADMIN y SUPERVISOR pueden registrar y editar; solo ADMIN elimina
   puedeEscribir(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN', 'ROLE_SUPERVISOR');
+    return this.loginS.puedeGestionarDatos();
   }
 
-  esAdmin(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN');
-  }
 
   displayedColumns: string[] = ['C2', 'C3', 'C4', 'C5', 'C6', 'C7']
   dataSource: WeatherDataDTO[] = []
   cargando: boolean = true
+  filtroSource = ''
+  get opcionesSource(): string[] {
+    return [...new Set(this.dataSource.map(item => String(item.source ?? '')).filter(Boolean))].sort()
+  }
   terminoBusqueda: string = ''
   // Paginacion: 5 registros por pagina
   readonly tamPagina: number = 5
@@ -105,6 +112,7 @@ export class Weatherlistcomponent implements OnInit {
     const termino = this.terminoBusqueda.trim().toLocaleLowerCase()
     const deEmpresa = this.dataSource
       .filter(c => this.empresaSeleccionada == null || c.businessEntityId === this.empresaSeleccionada)
+      .filter(clima => (!this.filtroSource || String(clima.source ?? '') === this.filtroSource))
       .sort((a, b) => String(b.date).localeCompare(String(a.date)))
     if (!termino) {
       return deEmpresa
@@ -123,7 +131,7 @@ export class Weatherlistcomponent implements OnInit {
   }
 
   eliminarClima(id: number): void {
-    this.confirmS.preguntar(`¿Seguro que deseas eliminar el registro de clima #${id}? Esta acción no se puede deshacer.`).subscribe(ok => {
+    this.confirmS.preguntar(id).subscribe(ok => {
       if (!ok) {
         return
       }
@@ -145,6 +153,11 @@ export class Weatherlistcomponent implements OnInit {
   sincronizarClima(): void {
     if (this.empresaSeleccionada == null) {
       this.mensaje = 'Seleccione una empresa para ver su clima'
+      return
+    }
+    const empresa = this.empresas.find(item => item.idBusinessEntity === this.empresaSeleccionada)
+    if (empresa?.latitude == null || empresa?.longitude == null) {
+      this.mensaje = 'Registra la ubicación de la empresa para consultar su clima.'
       return
     }
     this.sincronizando = true
@@ -181,7 +194,7 @@ export class Weatherlistcomponent implements OnInit {
 
   ubicacionEmpresa(): string {
     const e = this.empresas.find(item => item.idBusinessEntity === this.empresaSeleccionada)
-    return e && e.latitude != null ? `${e.latitude}, ${e.longitude}` : 'Lima (ubicación por defecto)'
+    return e?.latitude != null && e?.longitude != null ? `${e.latitude}, ${e.longitude}` : ''
   }
 
   nombreEmpresa(id: number | null): string {
@@ -189,3 +202,4 @@ export class Weatherlistcomponent implements OnInit {
     return x ? x.name : ''
   }
 }
+

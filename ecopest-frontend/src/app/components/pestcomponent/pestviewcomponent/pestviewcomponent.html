@@ -1,18 +1,20 @@
 <div class="container">
-  <h2><mat-icon>visibility</mat-icon> Detalle de la plaga</h2>
-  <p>{{ mensaje }}</p>
+  <h1><mat-icon>visibility</mat-icon> {{ 'Detalle de la plaga' | translate }}</h1>
+  <p aria-live="polite">{{ (mensaje) | translate }}</p>
   <div class="perfil">
     @if (foto) {
       <img class="foto" [src]="foto" [alt]="plaga.name">
-      <small class="fuente">Foto referencial de iNaturalist</small>
+      <small class="fuente">{{ 'Foto referencial de iNaturalist.' | translate }} {{ autor }}
+        @if (fuente) { <a [href]="fuente" target="_blank" rel="noopener">{{ 'Fuente' | translate }}</a> }
+      </small>
     } @else {
       <div class="avatar"><mat-icon>bug_report</mat-icon></div>
     }
-    <div class="dato"><span>Nombre</span><strong>{{ plaga.name }}</strong></div>
-    <div class="dato"><span>Nivel de riesgo</span><strong>{{ plaga.riskLevel }}</strong></div>
-    <div class="dato"><span>Descripción</span><strong>{{ plaga.description }}</strong></div>
+    <div class="dato"><span>{{ 'Nombre' | translate }}</span><strong>{{ plaga.name }}</strong></div>
+    <div class="dato"><span>{{ 'Nivel de riesgo' | translate }}</span><strong>{{ (plaga.riskLevel) | translate }}</strong></div>
+    <div class="dato"><span>{{ 'Descripción' | translate }}</span><strong>{{ plaga.description }}</strong></div>
   </div>
   <a mat-flat-button class="btn-volver" routerLink="/plagas/listar">
-    <mat-icon>arrow_back</mat-icon> Volver
+    <mat-icon>arrow_back</mat-icon> {{ 'Volver' | translate }}
   </a>
 </div>

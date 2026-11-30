@@ -1,4 +1,4 @@
-.clima {
+﻿.clima {
   width: 300px;
   padding: 24px;
   background-color: white;
@@ -9,7 +9,7 @@
   box-sizing: border-box;
 }
 
-h3 {
+h2 {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -65,18 +65,19 @@ mat-icon {
 
 .riesgo.medio {
   background-color: #f0a500;
+  color: #31240b;
 }
 
 .riesgo.alto {
-  background-color: #d93025;
+  background-color: #a7231c;
 }
 
 .nota {
-  color: #888888;
+  color: #595959;
   font-size: 11px;
 }
 
-h4 {
+h3 {
   display: flex;
   align-items: center;
   justify-content: center;

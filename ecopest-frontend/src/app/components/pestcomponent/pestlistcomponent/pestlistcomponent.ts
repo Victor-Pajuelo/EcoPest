@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../services/language';
 import { Confirmservice } from '../../confirmdialog/confirmdialog'
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -12,7 +13,7 @@ import { Pestservice } from '../../../services/pestservice';
 
 @Component({
   selector: 'app-pestlistcomponent',
-  imports: [MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, RouterLink, FormsModule],
+  imports: [TranslatePipe, MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, RouterLink, FormsModule],
   templateUrl: './pestlistcomponent.html',
   styleUrl: './pestlistcomponent.css',
 })
@@ -20,12 +21,9 @@ export class Pestlistcomponent implements OnInit {
 
   // ADMIN y SUPERVISOR pueden registrar y editar; solo ADMIN elimina
   puedeEscribir(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN', 'ROLE_SUPERVISOR');
+    return this.loginS.puedeGestionarDatos();
   }
 
-  esAdmin(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN');
-  }
 
   displayedColumns: string[] = ['C2', 'C3', 'C4', 'C5']
   dataSource: PestTypeDTO[] = []
@@ -54,8 +52,9 @@ export class Pestlistcomponent implements OnInit {
         this.cargando = false
         this.dataSource = data
         this.cdr.detectChanges()
-      }, error: err => {
+      }, error: () => {
         this.cargando = false
+        this.mensaje = 'No se pudieron cargar los datos. Intente nuevamente.'
         this.cdr.detectChanges()
       }
     })
@@ -106,7 +105,7 @@ export class Pestlistcomponent implements OnInit {
   }
 
   eliminarPlaga(id: number): void {
-    this.confirmS.preguntar(`¿Seguro que deseas eliminar la plaga #${id}? Esta acción no se puede deshacer.`).subscribe(ok => {
+    this.confirmS.preguntar(id).subscribe(ok => {
       if (!ok) {
         return
       }

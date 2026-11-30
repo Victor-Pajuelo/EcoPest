@@ -1,3 +1,6 @@
+import { CalendarHeader } from '../../../services/calendar-header';
+import { provideLocalizedCalendar } from '../../../services/localized-calendar';
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -6,7 +9,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { IncidentDTO } from '../../../models/IncidentDTO';
 import { Incidentservice } from '../../../services/incidentservice';
 import { Inspectionservice } from '../../../services/inspectionservice';
@@ -14,12 +16,13 @@ import { Pestservice } from '../../../services/pestservice';
 
 @Component({
   selector: 'app-incidentupdatecomponent',
-  imports: [ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatDatepickerModule],
+  imports: [TranslatePipe, ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatDatepickerModule],
   templateUrl: './incidentupdatecomponent.html',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideLocalizedCalendar()],
   styleUrl: './incidentupdatecomponent.css',
 })
 export class Incidentupdatecomponent implements OnInit {
+  readonly calendarHeader = CalendarHeader;
 
   id: any = null
   item: any

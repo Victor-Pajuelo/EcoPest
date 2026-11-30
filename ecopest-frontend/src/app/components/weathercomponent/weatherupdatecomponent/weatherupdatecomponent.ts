@@ -1,3 +1,6 @@
+import { CalendarHeader } from '../../../services/calendar-header';
+import { provideLocalizedCalendar } from '../../../services/localized-calendar';
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -6,19 +9,19 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { WeatherDataDTO } from '../../../models/WeatherDataDTO';
 import { Weatherservice } from '../../../services/weatherservice';
 import { Businessservice } from '../../../services/businessservice';
 
 @Component({
   selector: 'app-weatherupdatecomponent',
-  imports: [ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatDatepickerModule],
+  imports: [TranslatePipe, ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatDatepickerModule],
   templateUrl: './weatherupdatecomponent.html',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideLocalizedCalendar()],
   styleUrl: './weatherupdatecomponent.css',
 })
 export class Weatherupdatecomponent implements OnInit {
+  readonly calendarHeader = CalendarHeader;
 
   id: any = null
   item: any

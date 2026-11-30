@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,7 +13,7 @@ import { Speciessearchcomponent } from '../speciessearchcomponent/speciessearchc
 
 @Component({
   selector: 'app-pestupdatecomponent',
-  imports: [ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, Speciessearchcomponent],
+  imports: [TranslatePipe, ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, Speciessearchcomponent],
   templateUrl: './pestupdatecomponent.html',
   styleUrl: './pestupdatecomponent.css',
 })

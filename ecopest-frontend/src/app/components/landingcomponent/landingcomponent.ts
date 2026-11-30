@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../services/language';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -7,7 +8,7 @@ import { Loginservice } from '../../services/loginservice';
 // Pagina publica de presentacion: se ve sin iniciar sesion
 @Component({
   selector: 'app-landingcomponent',
-  imports: [RouterLink, MatIconModule, MatButtonModule],
+  imports: [TranslatePipe, RouterLink, MatIconModule, MatButtonModule],
   templateUrl: './landingcomponent.html',
   styleUrl: './landingcomponent.css',
 })

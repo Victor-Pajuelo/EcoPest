@@ -1,38 +1,40 @@
 <app-menucomponent></app-menucomponent>
 
 <div class="container">
-  <h2>Gráficos de EcoPest</h2>
+  <h1>{{ 'Gráficos de EcoPest' | translate }}</h1>
 
   @if (mensaje) {
-  <p class="mensaje">{{ mensaje }}</p>
+  <p class="mensaje" aria-live="polite">{{ (mensaje) | translate }}</p>
   }
 
   <!-- Tarjetas con los totales -->
   <div class="tarjetas">
     <div class="tarjeta">
       <mat-icon>business</mat-icon>
-      <span class="numero">{{ totalEmpresas }}</span>
-      <span class="texto">Empresas</span>
+      <span class="numero">{{ totalEmpresas | number:'1.0-4':language.locale() }}</span>
+      <span class="texto">{{ 'Empresas' | translate }}</span>
     </div>
+    @if (esAdmin()) {
     <div class="tarjeta">
       <mat-icon>group</mat-icon>
-      <span class="numero">{{ totalUsuarios }}</span>
-      <span class="texto">Usuarios</span>
+      <span class="numero">{{ totalUsuarios | number:'1.0-4':language.locale() }}</span>
+      <span class="texto">{{ 'Usuarios' | translate }}</span>
     </div>
+    }
     <div class="tarjeta">
       <mat-icon>fact_check</mat-icon>
-      <span class="numero">{{ totalInspecciones }}</span>
-      <span class="texto">Inspecciones</span>
+      <span class="numero">{{ totalInspecciones | number:'1.0-4':language.locale() }}</span>
+      <span class="texto">{{ 'Inspecciones' | translate }}</span>
     </div>
     <div class="tarjeta">
       <mat-icon>report_problem</mat-icon>
-      <span class="numero">{{ totalIncidentes }}</span>
-      <span class="texto">Incidentes</span>
+      <span class="numero">{{ totalIncidentes | number:'1.0-4':language.locale() }}</span>
+      <span class="texto">{{ 'Incidentes' | translate }}</span>
     </div>
     <div class="tarjeta">
       <mat-icon>lightbulb</mat-icon>
-      <span class="numero">{{ totalRecomendaciones }}</span>
-      <span class="texto">Recomendaciones</span>
+      <span class="numero">{{ totalRecomendaciones | number:'1.0-4':language.locale() }}</span>
+      <span class="texto">{{ 'Recomendaciones' | translate }}</span>
     </div>
   </div>
 
@@ -40,58 +42,139 @@
   <div class="graficos">
 
     <div class="grafico">
-      <h3>Incidentes por plaga</h3>
+      <h2>{{ 'Incidentes por plaga' | translate }}</h2>
       <div class="lienzo">
-        @if (plagaData.labels?.length) {
-        <canvas baseChart [type]="'bar'" [data]="plagaData" [options]="opcionesBarras"></canvas>
+        @if (cargandoPlagas) {
+        <p class="vacio" aria-live="polite">{{ 'Cargando…' | translate }}</p>
+        } @else if (plagaData.labels?.length) {
+        <canvas baseChart aria-hidden="true" [type]="'bar'" [data]="plagaData | localizedChart:language.locale():false" [options]="opcionesBarras"></canvas>
         } @else {
-        <p class="vacio">Sin datos</p>
+        <p class="vacio">{{ 'No hay datos para mostrar' | translate }}</p>
         }
       </div>
+      @if (plagaData.labels?.length) {
+        <details class="chart-data">
+          <summary>{{ 'Datos del gráfico' | translate }}</summary>
+          <ul>
+            @for (label of plagaData.labels; track $index; let row = $index) {
+              <li>
+                {{ label }}
+                @for (dataset of plagaData.datasets; track $index) {
+                  · {{ dataset.label | translate }}: {{ dataset.data[row] | number:'1.0-2':language.locale() }}
+                }
+              </li>
+            }
+          </ul>
+        </details>
+      }
     </div>
 
     <div class="grafico">
-      <h3>Incidentes por nivel de riesgo</h3>
+      <h2>{{ 'Incidentes por nivel de riesgo' | translate }}</h2>
       <div class="lienzo">
         @if (riesgoData.labels?.length) {
-        <canvas baseChart [type]="'doughnut'" [data]="riesgoData" [options]="opcionesTorta"></canvas>
+        <canvas baseChart aria-hidden="true" [type]="'doughnut'" [data]="riesgoData | localizedChart:language.locale():true" [options]="opcionesRiesgo"></canvas>
         } @else {
-        <p class="vacio">Sin datos</p>
+        <p class="vacio">{{ 'Sin datos' | translate }}</p>
         }
       </div>
+      @if (riesgoData.labels?.length) {
+        <details class="chart-data">
+          <summary>{{ 'Datos del gráfico' | translate }}</summary>
+          <ul>
+            @for (label of riesgoData.labels; track $index; let row = $index) {
+              <li>
+                {{ label | translate }}
+                @for (dataset of riesgoData.datasets; track $index) {
+                  · {{ dataset.label | translate }}: {{ dataset.data[row] | number:'1.0-2':language.locale() }}
+                }
+              </li>
+            }
+          </ul>
+        </details>
+      }
     </div>
 
     <div class="grafico">
-      <h3>Inspecciones por empresa</h3>
+      <h2>{{ 'Inspecciones por empresa' | translate }}</h2>
       <div class="lienzo">
-        @if (inspeccionData.labels?.length) {
-        <canvas baseChart [type]="'bar'" [data]="inspeccionData" [options]="opcionesBarrasH"></canvas>
+        @if (errorInspecciones) {
+        <p class="mensaje" role="alert">{{ 'No se pudieron cargar algunos datos. Revise que el servidor esté activo.' | translate }}</p>
+        } @else if (inspeccionData.labels?.length) {
+        <canvas baseChart aria-hidden="true" [type]="'bar'" [data]="inspeccionData | localizedChart:language.locale():false" [options]="opcionesBarrasH"></canvas>
         } @else {
-        <p class="vacio">Sin datos</p>
+        <p class="vacio">{{ 'Sin datos' | translate }}</p>
         }
       </div>
+      @if (inspeccionData.labels?.length) {
+        <details class="chart-data">
+          <summary>{{ 'Datos del gráfico' | translate }}</summary>
+          <ul>
+            @for (label of inspeccionData.labels; track $index; let row = $index) {
+              <li>
+                {{ label }}
+                @for (dataset of inspeccionData.datasets; track $index) {
+                  · {{ dataset.label | translate }}: {{ dataset.data[row] | number:'1.0-2':language.locale() }}
+                }
+              </li>
+            }
+          </ul>
+        </details>
+      }
     </div>
 
+    @if (puedeVerRoles()) {
     <div class="grafico">
-      <h3>Usuarios por rol</h3>
+      <h2>{{ 'Usuarios por rol' | translate }}</h2>
       <div class="lienzo">
         @if (rolData.labels?.length) {
-        <canvas baseChart [type]="'pie'" [data]="rolData" [options]="opcionesTorta"></canvas>
+        <canvas baseChart aria-hidden="true" [type]="'pie'" [data]="rolData | localizedChart:language.locale():true" [options]="opcionesTorta"></canvas>
         } @else {
-        <p class="vacio">Sin datos</p>
+        <p class="vacio">{{ 'Sin datos' | translate }}</p>
         }
       </div>
+      @if (rolData.labels?.length) {
+        <details class="chart-data">
+          <summary>{{ 'Datos del gráfico' | translate }}</summary>
+          <ul>
+            @for (label of rolData.labels; track $index; let row = $index) {
+              <li>
+                {{ label | translate }}
+                @for (dataset of rolData.datasets; track $index) {
+                  · {{ dataset.label | translate }}: {{ dataset.data[row] | number:'1.0-2':language.locale() }}
+                }
+              </li>
+            }
+          </ul>
+        </details>
+      }
     </div>
 
+    }
     <div class="grafico ancho">
-      <h3>Promedio de temperatura y humedad por empresa</h3>
+      <h2>{{ 'Promedio de temperatura y humedad por empresa' | translate }}</h2>
       <div class="lienzo">
         @if (climaData.labels?.length) {
-        <canvas baseChart [type]="'bar'" [data]="climaData" [options]="opcionesClima"></canvas>
+        <canvas baseChart aria-hidden="true" [type]="'bar'" [data]="climaData | localizedChart:language.locale():false" [options]="opcionesClima"></canvas>
         } @else {
-        <p class="vacio">Sin datos</p>
+        <p class="vacio">{{ 'Sin datos' | translate }}</p>
         }
       </div>
+      @if (climaData.labels?.length) {
+        <details class="chart-data">
+          <summary>{{ 'Datos del gráfico' | translate }}</summary>
+          <ul>
+            @for (label of climaData.labels; track $index; let row = $index) {
+              <li>
+                {{ label }}
+                @for (dataset of climaData.datasets; track $index) {
+                  · {{ dataset.label | translate }}: {{ dataset.data[row] | number:'1.0-2':language.locale() }}
+                }
+              </li>
+            }
+          </ul>
+        </details>
+      }
     </div>
 
   </div>

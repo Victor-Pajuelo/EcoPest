@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../services/language';
 import { Confirmservice } from '../../confirmdialog/confirmdialog'
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -12,7 +13,7 @@ import { Roleservice } from '../../../services/roleservice';
 
 @Component({
   selector: 'app-userlistcomponent',
-  imports: [MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, RouterLink],
   templateUrl: './userlistcomponent.html',
   styleUrl: './userlistcomponent.css',
 })
@@ -27,7 +28,7 @@ export class Userlistcomponent implements OnInit {
     return this.loginS.tieneRol('ROLE_ADMIN');
   }
 
-  displayedColumns: string[] = ['C1', 'C2', 'C5', 'C3', 'C4']
+  displayedColumns: string[] = ['C1', 'C2', 'C3', 'C4']
   dataSource: UserDTO[] = []
   cargando: boolean = true
   terminoBusqueda: string = ''
@@ -113,7 +114,7 @@ export class Userlistcomponent implements OnInit {
   }
 
   eliminarUsuario(id: number): void {
-    this.confirmS.preguntar(`¿Seguro que deseas eliminar al usuario #${id}? Esta acción no se puede deshacer.`).subscribe(ok => {
+    this.confirmS.preguntar(id).subscribe(ok => {
       if (!ok) {
         return
       }

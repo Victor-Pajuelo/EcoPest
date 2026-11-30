@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../services/language';
 import { Confirmservice } from '../../confirmdialog/confirmdialog'
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -11,22 +12,18 @@ import { Businessservice } from '../../../services/businessservice';
 
 @Component({
   selector: 'app-businesslistcomponent',
-  imports: [MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, RouterLink],
   templateUrl: './businesslistcomponent.html',
   styleUrl: './businesslistcomponent.css',
 })
 export class Businesslistcomponent implements OnInit {
 
-  // Empresas: solo el ADMIN registra, edita y elimina (HU61 "Como administrador")
   puedeEscribir(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN');
+    return this.loginS.puedeGestionarDatos();
   }
 
-  esAdmin(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN');
-  }
 
-  displayedColumns: string[] = ['C2', 'C3', 'C4', 'C5', 'C6']
+  displayedColumns: string[] = ['C2', 'C3', 'C4', 'C5', 'ubicacion', 'C6']
   dataSource: BusinessDTO[] = []
   cargando: boolean = true
   terminoBusqueda: string = ''
@@ -104,7 +101,7 @@ export class Businesslistcomponent implements OnInit {
   }
 
   eliminarEmpresa(id: number): void {
-    this.confirmS.preguntar(`¿Seguro que deseas eliminar la empresa #${id}? Esta acción no se puede deshacer.`).subscribe(ok => {
+    this.confirmS.preguntar(id).subscribe(ok => {
       if (!ok) {
         return
       }

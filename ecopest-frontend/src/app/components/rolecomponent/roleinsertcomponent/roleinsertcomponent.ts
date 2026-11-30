@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
@@ -9,7 +10,7 @@ import { Roleservice } from '../../../services/roleservice';
 
 @Component({
   selector: 'app-roleinsertcomponent',
-  imports: [ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatCheckboxModule],
+  imports: [TranslatePipe, ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatCheckboxModule],
   templateUrl: './roleinsertcomponent.html',
   styleUrl: './roleinsertcomponent.css',
 })

@@ -1,21 +1,33 @@
 <div class="container">
-  <h2>Lista de Evidencias</h2>
+  <h1>{{ 'Lista de Evidencias' | translate }}</h1>
   <div class="cabecera">
     @if (puedeEscribir()) {
       <a mat-flat-button class="btn-registrar" routerLink="/evidencias/insertar">
-        <mat-icon>add</mat-icon> Registrar
+        <mat-icon>add</mat-icon> {{ 'Registrar' | translate }}
       </a>
     }
   </div>
-  <p>{{ mensaje }}</p>
+  <p aria-live="polite">{{ (mensaje) | translate }}</p>
   <div>
     @if (dataSource.length > 0) {
+    <select [attr.aria-label]="'Tipo de archivo' | translate" [(ngModel)]="filtroFileType" (ngModelChange)="pagina = 0">
+      <option value="">{{ 'Todos los tipos' | translate }}</option>
+      @for (opcion of opcionesFileType; track opcion) {
+      <option [value]="opcion">{{ opcion | translate }}</option>
+      }
+    </select>
+    <select [attr.aria-label]="'Incidente' | translate" [(ngModel)]="filtroIncidentId" (ngModelChange)="pagina = 0">
+      <option value="">{{ 'Todos los incidentes' | translate }}</option>
+      @for (opcion of opcionesIncidentId; track opcion) {
+      <option [value]="opcion">{{ nombreIncidente(+opcion) }}</option>
+      }
+    </select>
     <div class="busqueda">
       <mat-icon aria-hidden="true">search</mat-icon>
-      <input type="search" aria-label="Buscar evidencias" placeholder="Buscar por enlace, tipo o incidente" [value]="terminoBusqueda"
+      <input type="search" [attr.aria-label]=" 'Buscar evidencias' | translate " [placeholder]=" 'Buscar por enlace, tipo o incidente o empresa' | translate " [value]="terminoBusqueda"
         (input)="actualizarBusqueda($event)">
       @if (terminoBusqueda) {
-      <button type="button" class="limpiar-busqueda" aria-label="Limpiar búsqueda" (click)="limpiarBusqueda()">
+      <button type="button" class="limpiar-busqueda" [attr.aria-label]=" 'Limpiar búsqueda' | translate " (click)="limpiarBusqueda()">
         <mat-icon>close</mat-icon>
       </button>
       }
@@ -23,47 +35,54 @@
     }
     @if (filasFiltradas.length > 0) {
     <table mat-table [dataSource]="filasPagina" class="mat-shadow-2">
+      <ng-container matColumnDef="empresa">
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Empresa' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Empresa' | translate" *matCellDef="let element">{{ element.companyName || '—' }}</td>
+      </ng-container>
+
       <ng-container matColumnDef="C2">
-        <th mat-header-cell *matHeaderCellDef>Archivo</th>
-        <td mat-cell data-label="Archivo" *matCellDef="let element">
-          @if (esImagen(element) && !imagenRota[element.idEvidence]) {
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Archivo' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Archivo' | translate" *matCellDef="let element">
+          @if (archivoNoDisponible(element.fileUrl)) {
+            <span [title]=" 'El archivo original no esta disponible. Edite el registro para agregar un enlace real.' | translate ">{{ 'Archivo pendiente' | translate }}</span>
+          } @else if (esImagen(element) && !imagenRota[element.idEvidence]) {
             <a [href]="element.fileUrl" target="_blank" rel="noopener" [title]="element.fileUrl">
-              <img class="miniatura" [src]="element.fileUrl" alt="Evidencia" (error)="marcarRota(element.idEvidence)">
+              <img class="miniatura" [src]="element.fileUrl" [alt]=" 'Evidencia' | translate " (error)="marcarRota(element.idEvidence)">
             </a>
           } @else {
             <a class="archivo" [href]="element.fileUrl" target="_blank" rel="noopener" [title]="element.fileUrl">
-              <mat-icon>{{ iconoArchivo(element) }}</mat-icon> Abrir
+              <mat-icon>{{ iconoArchivo(element) }}</mat-icon> {{ 'Abrir' | translate }}
             </a>
           }
         </td>
       </ng-container>
       <ng-container matColumnDef="C3">
-        <th mat-header-cell *matHeaderCellDef>Tipo</th>
-        <td mat-cell data-label="Tipo" *matCellDef="let element">{{ element.fileType }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Tipo' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Tipo' | translate" *matCellDef="let element">{{ (element.fileType) | translate }}</td>
       </ng-container>
       <ng-container matColumnDef="C4">
-        <th mat-header-cell *matHeaderCellDef>Fecha de carga</th>
-        <td mat-cell data-label="Fecha de carga" *matCellDef="let element">{{ element.uploadDate | date:'dd/MM/yyyy HH:mm' }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Fecha de carga' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Fecha de carga' | translate" *matCellDef="let element">{{ element.uploadDate | date:(language.locale() === 'en-US' ? 'MM/dd/yyyy' : 'dd/MM/yyyy') : undefined : language.locale() }}</td>
       </ng-container>
       <ng-container matColumnDef="C5">
-        <th mat-header-cell *matHeaderCellDef>Incidente</th>
-        <td mat-cell data-label="Incidente" *matCellDef="let element">{{ nombreIncidente(element.incidentId) }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Incidente' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Incidente' | translate" *matCellDef="let element">{{ nombreIncidente(element.incidentId) }}</td>
       </ng-container>
       <ng-container matColumnDef="C6">
-        <th mat-header-cell *matHeaderCellDef>Acciones</th>
-        <td mat-cell data-label="Acciones" *matCellDef="let element">
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Acciones' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Acciones' | translate" *matCellDef="let element">
           <a mat-icon-button class="btn-ver"
             [routerLink]="['/evidencias/ver', element.idEvidence]"
-            title="Ver detalle" aria-label="Ver detalle">
+            [title]=" 'Ver detalle' | translate " [attr.aria-label]=" 'Ver detalle' | translate ">
             <mat-icon>visibility</mat-icon>
           </a>
           @if (puedeEscribir()) {
-            <a mat-icon-button class="btn-editar" [routerLink]="['/evidencias/editar', element.idEvidence]" title="Editar">
+            <a mat-icon-button class="btn-editar" [routerLink]="['/evidencias/editar', element.idEvidence]" [title]=" 'Editar' | translate " [attr.aria-label]=" 'Editar' | translate ">
               <mat-icon>edit</mat-icon>
             </a>
           }
-          @if (esAdmin()) {
-            <button mat-icon-button class="btn-eliminar" (click)="eliminarEvidencia(element.idEvidence)" title="Eliminar">
+          @if (puedeEscribir()) {
+            <button mat-icon-button class="btn-eliminar" (click)="eliminarEvidencia(element.idEvidence)" [title]=" 'Eliminar' | translate " [attr.aria-label]=" 'Eliminar' | translate ">
               <mat-icon>delete</mat-icon>
             </button>
           }
@@ -75,13 +94,13 @@
     </table>
     <mat-paginator [length]="filasFiltradas.length" [pageSize]="tamPagina" [pageIndex]="paginaActual"
       [hidePageSize]="true" [showFirstLastButtons]="true" (page)="cambiarPagina($event)"
-      aria-label="Cambiar de página"></mat-paginator>
+      [attr.aria-label]=" 'Cambiar de página' | translate "></mat-paginator>
     } @else if (dataSource.length > 0) {
-    <p>No se encontraron evidencias con ese texto.</p>
+    <p>{{ 'No se encontraron evidencias con ese texto.' | translate }}</p>
     } @else if (cargando) {
-    <p>Cargando…</p>
+    <p>{{ 'Cargando…' | translate }}</p>
     } @else {
-    <p>No hay registros disponibles.</p>
+    <p>{{ 'No hay registros disponibles.' | translate }}</p>
     }
   </div>
 </div>

@@ -20,7 +20,7 @@
 }
 
 /* Título */
-h2 {
+h1 {
     text-align: center;
     color: #067a37;
     font-size: 26px;
@@ -161,7 +161,7 @@ tr[mat-row]:hover {
         margin: 15px auto;
     }
 
-    h2 {
+    h1 {
         font-size: 22px;
     }
 
