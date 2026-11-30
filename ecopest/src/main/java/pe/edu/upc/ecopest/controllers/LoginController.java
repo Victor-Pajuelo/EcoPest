@@ -1,5 +1,10 @@
 package pe.edu.upc.ecopest.controllers;
 
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -29,6 +34,12 @@ public class LoginController {
         this.jwtTokenService = jwtTokenService;
     }
 
+    @Operation(summary = "Iniciar sesión", description = "Valida el correo y la contraseña y devuelve el token de acceso. Acceso: Público.", security = {})
+    @ApiResponse(responseCode = "200", description = "Solicitud completada")
+    @ApiResponse(responseCode = "401", description = "Credenciales inválidas o cuenta inactiva")
+    @ApiResponse(responseCode = "400", description = "Datos o parámetros inválidos")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = @ExampleObject(value = "{\"username\":\"usuario@example.org\",\"password\":\"contraseña-de-ejemplo\"}")))
+    @SecurityRequirements
     @PostMapping
     public ResponseEntity<LoginResponseDTO> login(
             @Valid @RequestBody LoginRequestDTO request) {
