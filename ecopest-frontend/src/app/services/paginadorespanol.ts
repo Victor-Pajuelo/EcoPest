@@ -1,21 +1,29 @@
-import { Injectable } from '@angular/core';
+﻿import { effect, inject, Injectable } from '@angular/core';
 import { MatPaginatorIntl } from '@angular/material/paginator';
+import { LanguageService } from './language';
 
-// Textos del paginador de Angular Material en español
 @Injectable()
 export class Paginadorespanol extends MatPaginatorIntl {
-  override itemsPerPageLabel = 'Registros por página'
-  override nextPageLabel = 'Siguiente'
-  override previousPageLabel = 'Anterior'
-  override firstPageLabel = 'Primera página'
-  override lastPageLabel = 'Última página'
+  private readonly language = inject(LanguageService);
+
+  constructor() {
+    super();
+    effect(() => {
+      this.itemsPerPageLabel = this.language.translate('Registros por página');
+      this.nextPageLabel = this.language.translate('Siguiente');
+      this.previousPageLabel = this.language.translate('Anterior');
+      this.firstPageLabel = this.language.translate('Primera página');
+      this.lastPageLabel = this.language.translate('Última página');
+      this.changes.next();
+    });
+  }
 
   override getRangeLabel = (page: number, pageSize: number, length: number): string => {
-    if (length === 0) {
-      return '0 de 0'
-    }
-    const inicio = page * pageSize
-    const fin = Math.min(inicio + pageSize, length)
-    return `${inicio + 1} – ${fin} de ${length}`
-  }
+    const format = new Intl.NumberFormat(this.language.locale());
+    const connector = this.language.translate('de');
+    if (length === 0 || pageSize === 0) return `0 ${connector} ${format.format(length)}`;
+    const start = page * pageSize;
+    const end = Math.min(start + pageSize, length);
+    return `${format.format(start + 1)} – ${format.format(end)} ${connector} ${format.format(length)}`;
+  };
 }
