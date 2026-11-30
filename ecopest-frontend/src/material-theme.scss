@@ -2,6 +2,10 @@
 
 html {
   height: 100%;
+  @include mat.datepicker-overrides((
+    calendar-date-selected-state-background-color: #075b2c,
+    calendar-date-selected-state-text-color: #ffffff,
+  ));
   @include mat.theme(
     (
       color: (

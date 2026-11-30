@@ -19,14 +19,14 @@
 }
 
 /* Titulo */
-h2 {
+h1 {
     text-align: center;
-    color: #0aae4e;
+    color: #067a37;
     font-size: 26px;
     font-weight: bold;
     margin: 5px 0 25px;
     padding-bottom: 15px;
-    border-bottom: 2px solid #0aae4e;
+    border-bottom: 2px solid #067a37;
 }
 
 /* Mensaje de carga o error */
@@ -35,7 +35,7 @@ h2 {
     margin: 0 auto 20px;
     padding: 12px;
     background-color: #e2f1e8;
-    color: #0aae4e;
+    color: #067a37;
     font-size: 15px;
     font-weight: 600;
     border-radius: 8px;
@@ -62,7 +62,7 @@ h2 {
 }
 
 .tarjeta mat-icon {
-    color: #0aae4e;
+    color: #067a37;
     font-size: 30px;
     width: 30px;
     height: 30px;
@@ -102,7 +102,7 @@ h2 {
     grid-column: 1 / -1;
 }
 
-.grafico h3 {
+.grafico h2 {
     margin: 0 0 12px;
     text-align: center;
     color: #14532d;
@@ -129,7 +129,7 @@ h2 {
         padding: 20px 15px;
     }
 
-    h2 {
+    h1 {
         font-size: 22px;
     }
 }
@@ -154,7 +154,7 @@ h2 {
         padding: 12px 8px;
     }
 
-    .grafico h3 {
+    .grafico h2 {
         font-size: 15px;
     }
 

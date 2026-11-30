@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -7,7 +8,7 @@ import { Businessservice } from '../../../services/businessservice';
 
 @Component({
   selector: 'app-businessviewcomponent',
-  imports: [MatIconModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, MatIconModule, MatButtonModule, RouterLink],
   templateUrl: './businessviewcomponent.html',
   styleUrl: './businessviewcomponent.css',
 })
@@ -38,7 +39,6 @@ export class Businessviewcomponent implements OnInit {
         }
         this.cdr.detectChanges()
       }, error: err => {
-        console.log(err)
         this.mensaje = 'No se encontró la empresa!!'
         this.cdr.detectChanges()
       }

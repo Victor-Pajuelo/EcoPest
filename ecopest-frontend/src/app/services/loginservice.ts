@@ -6,6 +6,8 @@ import { environment } from '../../environments/environment';
 import { LoginRequestDTO } from '../models/LoginRequestDTO';
 import { LoginResponseDTO } from '../models/LoginResponseDTO';
 
+export const ROLES_GESTION_DATOS = ['ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_TESTER'];
+
 @Injectable({
   providedIn: 'root',
 })
@@ -32,13 +34,13 @@ export class Loginservice {
   verificar(): boolean {
     const payload = this.leerToken();
     if (!payload) return false;
-    return payload.exp * 1000 > Date.now();
+    return typeof payload.exp === 'number' && Number.isFinite(payload.exp) && payload.exp * 1000 > Date.now();
   }
 
   // Rol del usuario, sacado del claim "roles" del token (ej: "ROLE_ADMIN")
   showRole(): string {
     const payload = this.leerToken();
-    return payload?.roles ?? '';
+    return typeof payload?.roles === 'string' ? payload.roles : '';
   }
 
   // Correo del usuario (claim "sub" del token)
@@ -47,8 +49,12 @@ export class Loginservice {
   }
 
   tieneRol(...roles: string[]): boolean {
-    const mio = this.showRole().split(',');
+    const mio = this.showRole().split(',').map((role) => role.trim());
     return roles.some((r) => mio.includes(r));
+  }
+
+  puedeGestionarDatos(): boolean {
+    return this.tieneRol(...ROLES_GESTION_DATOS);
   }
 
   // Hay token guardado (aunque ya este vencido)
@@ -68,7 +74,9 @@ export class Loginservice {
     const token = this.getToken();
     if (!token) return null;
     try {
-      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const parts = token.split('.');
+      if (parts.length !== 3 || parts.some((part) => !part)) return null;
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
       return JSON.parse(atob(base64));
     } catch {
       return null;

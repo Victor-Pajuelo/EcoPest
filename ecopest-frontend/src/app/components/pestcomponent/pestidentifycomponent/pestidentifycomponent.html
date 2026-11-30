@@ -1,27 +1,27 @@
 <div class="container">
   <div>
-    <h2>Identificar Plaga</h2>
+    <h1>{{ 'Identificar Plaga' | translate }}</h1>
   </div>
   <div>
     <form [formGroup]="form" (ngSubmit)="identificar()">
       <mat-form-field class="example-full-width">
-        <mat-label>Describa la plaga</mat-label>
+        <mat-label>{{ 'Describa la plaga' | translate }}</mat-label>
         <textarea matInput rows="3" formControlName="text"></textarea>
       </mat-form-field>
       <br>
 
-      <input #archivo type="file" accept="image/*" hidden (change)="elegirImagen($event)">
-      <button matButton type="button" class="imagen" (click)="archivo.click()">
-        <mat-icon>photo_camera</mat-icon> Elegir imagen
+      <input #archivo type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="elegirImagen($event)">
+      <button matButton type="button" class="imagen" [disabled]="consultando || leyendoImagen" (click)="archivo.click()">
+        <mat-icon>photo_camera</mat-icon> {{ 'Elegir imagen' | translate }}
       </button>
       <p class="archivo">{{ nombreImagen }}</p>
 
-      <button matButton type="submit"><mat-icon>search</mat-icon> Identificar</button>
+      <button matButton type="submit" [disabled]="consultando || leyendoImagen"><mat-icon>search</mat-icon> {{ 'Identificar' | translate }}</button>
     </form>
-    <p>{{ mensaje }}</p>
+    <p aria-live="polite">{{ (mensaje) | translate }}</p>
 
     <mat-form-field class="example-full-width">
-      <mat-label>Resultado</mat-label>
+      <mat-label>{{ 'Resultado' | translate }}</mat-label>
       <textarea matInput rows="6" readonly [value]="resultado"></textarea>
     </mat-form-field>
   </div>

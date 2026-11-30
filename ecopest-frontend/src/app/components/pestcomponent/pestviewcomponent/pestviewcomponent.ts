@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -7,7 +8,7 @@ import { Pestservice } from '../../../services/pestservice';
 
 @Component({
   selector: 'app-pestviewcomponent',
-  imports: [MatIconModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, MatIconModule, MatButtonModule, RouterLink],
   templateUrl: './pestviewcomponent.html',
   styleUrl: './pestviewcomponent.css',
 })
@@ -16,6 +17,8 @@ export class Pestviewcomponent implements OnInit {
   plaga: PestTypeDTO = new PestTypeDTO()
   mensaje: string = ''
   foto: string = ''
+  autor: string = ''
+  fuente: string = ''
 
   constructor(
     private s: Pestservice,
@@ -32,7 +35,6 @@ export class Pestviewcomponent implements OnInit {
         this.buscarFoto()
         this.cdr.detectChanges()
       }, error: err => {
-        console.log(err)
         this.mensaje = 'No se encontró la plaga!!'
         this.cdr.detectChanges()
       }
@@ -42,6 +44,13 @@ export class Pestviewcomponent implements OnInit {
   // La tabla de plagas no guarda foto: se busca la especie por nombre en iNaturalist y se usa la primera con foto
   buscarFoto(): void {
     if (!this.plaga.name) return
+    const local = this.s.fotoLocal(this.plaga.name)
+    if (local) {
+      this.foto = local.url
+      this.autor = local.autor
+      this.fuente = local.origen
+      return
+    }
     this.s.searchSpecies(this.plaga.name).subscribe({
       next: especies => {
         const conFoto = especies.find(e => e.photoUrl)

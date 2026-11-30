@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,7 +13,7 @@ import { Speciessearchcomponent } from '../speciessearchcomponent/speciessearchc
 
 @Component({
   selector: 'app-pestupdatecomponent',
-  imports: [ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, Speciessearchcomponent],
+  imports: [TranslatePipe, ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, Speciessearchcomponent],
   templateUrl: './pestupdatecomponent.html',
   styleUrl: './pestupdatecomponent.css',
 })
@@ -68,7 +69,6 @@ export class Pestupdatecomponent implements OnInit {
         this.cdr.detectChanges()
       },
       error: (error) => {
-        console.log(error)
         this.mensaje = 'No se encontró el registro!!'
         this.cdr.detectChanges()
       }
@@ -77,6 +77,7 @@ export class Pestupdatecomponent implements OnInit {
 
   actualizarPlaga(): void {
     if (this.form.invalid) {
+      this.form.markAllAsTouched()
       this.mensaje = 'Por favor, complete todos los campos correctamente!!'
       return
     }
@@ -94,7 +95,6 @@ export class Pestupdatecomponent implements OnInit {
         this.router.navigate(['/plagas/listar'])
       },
       error: (error) => {
-        console.log(error)
         this.mensaje = 'Error al actualizar!!'
         this.cdr.detectChanges()
       }

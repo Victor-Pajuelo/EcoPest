@@ -1,4 +1,5 @@
 export class RecommendationDTO {
+    companyName?: string | null;
   idRecommendation: number | null = null;
   description: string = '';
   origin: string = '';

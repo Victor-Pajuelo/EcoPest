@@ -9,7 +9,7 @@ public class LoginRequestDTO {
     private String username;
 
     @NotBlank(message = "The password is required")
-    @Size(min = 8, max = 100, message = "The password must be between 8 and 100 characters")
+    @Size(max = 100, message = "The password must not exceed 100 characters")
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 

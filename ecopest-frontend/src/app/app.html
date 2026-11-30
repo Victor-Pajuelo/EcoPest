@@ -1,1 +1,16 @@
-<router-outlet></router-outlet>
+<a class="skip" href="#contenido" (click)="focusContent($event)">{{ 'Saltar al contenido' | translate }}</a>
+<main id="contenido" tabindex="-1">
+  <router-outlet></router-outlet>
+</main>
+<footer class="app-footer">
+  @if (!router.url.startsWith('/inicio')) {
+    <a routerLink="/terminos">{{ 'Términos y condiciones' | translate }}</a>
+  }
+  <label>
+    {{ 'Idioma' | translate }}
+    <select [value]="language.locale()" (change)="language.set($any($event.target).value)">
+      <option value="es-419" lang="es-419">Español</option>
+      <option value="en-US" lang="en-US">English (US)</option>
+    </select>
+  </label>
+</footer>

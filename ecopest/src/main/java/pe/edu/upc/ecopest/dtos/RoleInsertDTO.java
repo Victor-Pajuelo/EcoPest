@@ -1,10 +1,12 @@
 package pe.edu.upc.ecopest.dtos;
 
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 
 public class RoleInsertDTO {
     private Long idRole;
     @NotBlank(message = "The role name is required")
+    @Size(max = 30)
     private String name;
     @NotBlank(message = "The role description is required")
     private String description;

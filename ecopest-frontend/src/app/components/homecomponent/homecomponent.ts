@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../services/language';
 import { Component } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { Menucomponent } from '../menucomponent/menucomponent';
@@ -5,7 +6,7 @@ import { Climacomponent } from '../climacomponent/climacomponent';
 
 @Component({
   selector: 'app-homecomponent',
-  imports: [Menucomponent, MatIconModule, Climacomponent],
+  imports: [TranslatePipe, Menucomponent, MatIconModule, Climacomponent],
   templateUrl: './homecomponent.html',
   styleUrl: './homecomponent.css',
 })

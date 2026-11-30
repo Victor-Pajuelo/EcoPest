@@ -1,3 +1,6 @@
+import { CalendarHeader } from '../../../services/calendar-header';
+import { provideLocalizedCalendar } from '../../../services/localized-calendar';
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -6,7 +9,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { IncidentDTO } from '../../../models/IncidentDTO';
 import { Incidentservice } from '../../../services/incidentservice';
 import { Inspectionservice } from '../../../services/inspectionservice';
@@ -14,12 +16,13 @@ import { Pestservice } from '../../../services/pestservice';
 
 @Component({
   selector: 'app-incidentupdatecomponent',
-  imports: [ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatDatepickerModule],
+  imports: [TranslatePipe, ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatDatepickerModule],
   templateUrl: './incidentupdatecomponent.html',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideLocalizedCalendar()],
   styleUrl: './incidentupdatecomponent.css',
 })
 export class Incidentupdatecomponent implements OnInit {
+  readonly calendarHeader = CalendarHeader;
 
   id: any = null
   item: any
@@ -65,7 +68,6 @@ export class Incidentupdatecomponent implements OnInit {
         this.inspecciones = data
         this.cdr.detectChanges()
       }, error: err => {
-        console.log(err)
       }
     })
     this.pestS.getPests().subscribe({
@@ -73,7 +75,6 @@ export class Incidentupdatecomponent implements OnInit {
         this.plagas = data
         this.cdr.detectChanges()
       }, error: err => {
-        console.log(err)
       }
     })
 
@@ -94,7 +95,6 @@ export class Incidentupdatecomponent implements OnInit {
         this.cdr.detectChanges()
       },
       error: (error) => {
-        console.log(error)
         this.mensaje = 'No se encontró el registro!!'
         this.cdr.detectChanges()
       }
@@ -103,6 +103,7 @@ export class Incidentupdatecomponent implements OnInit {
 
   actualizarIncidente(): void {
     if (this.form.invalid) {
+      this.form.markAllAsTouched()
       this.mensaje = 'Por favor, complete todos los campos correctamente!!'
       return
     }
@@ -124,7 +125,6 @@ export class Incidentupdatecomponent implements OnInit {
         this.router.navigate(['/incidentes/listar'])
       },
       error: (error) => {
-        console.log(error)
         this.mensaje = 'Error al actualizar!!'
         this.cdr.detectChanges()
       }

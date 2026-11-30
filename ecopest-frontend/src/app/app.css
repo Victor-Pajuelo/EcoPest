@@ -1,2 +1,8 @@
 :host { display: flex; flex-direction: column; min-height: 100vh; }
 main { flex: 1 0 auto; outline: none; }
+
+.app-footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; padding: 1rem; background: #eef5ef; color: #18362a; }
+.app-footer a { color: inherit; }
+.app-footer select { font: inherit; margin-inline-start: .4rem; }
+.skip { position: fixed; z-index: 2000; inset: .5rem auto auto .5rem; padding: .75rem; background: white; color: #18362a; }
+.skip:not(:focus) { clip-path: inset(50%); }

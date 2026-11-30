@@ -1,4 +1,5 @@
 export class IncidentDTO {
+    companyName?: string | null;
   idIncident: number | null = null;
   incidentDate: string = '';
   description: string = '';

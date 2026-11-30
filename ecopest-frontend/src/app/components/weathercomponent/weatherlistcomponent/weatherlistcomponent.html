@@ -1,36 +1,64 @@
 <div class="container">
-  <h2>Lista de Clima</h2>
-  <div class="cabecera">
-    @if (puedeEscribir()) {
-      <a mat-flat-button class="btn-registrar" routerLink="/clima/insertar">
-        <mat-icon>add</mat-icon> Registrar
-      </a>
-    }
+  <h1>{{ 'Clima por empresa' | translate }}</h1>
+  <p class="ayuda">{{ 'Elige una empresa para ver su clima actual y su historial.' | translate }}</p>
+
+  <div class="panel-clima">
+    <div class="selector">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Empresa' | translate }}</mat-label>
+        <mat-select [value]="empresaSeleccionada" (selectionChange)="elegirEmpresa($event.value)">
+          <mat-option [value]="null">{{ 'Todas las empresas' | translate }}</mat-option>
+          @for (e of empresas; track e.idBusinessEntity) {
+          <mat-option [value]="e.idBusinessEntity">{{ e.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (puedeEscribir()) {
+        <button mat-flat-button class="btn-sincronizar" (click)="sincronizarClima()" [disabled]="sincronizando">
+          <mat-icon>cloud_sync</mat-icon> {{ (sincronizando ? 'Consultando…' : 'Ver clima') | translate }}
+        </button>
+        <a mat-stroked-button class="btn-manual" routerLink="/clima/insertar">
+          <mat-icon>add</mat-icon> {{ 'Agregar registro manual' | translate }}
+        </a>
+      }
+    </div>
+
+    <div class="tarjeta-clima" aria-live="polite">
+      @if (empresaSeleccionada == null) {
+        <p class="sin-dato"><mat-icon>touch_app</mat-icon> {{ 'Selecciona una empresa para ver su clima.' | translate }}</p>
+      } @else if (ultimo) {
+        <div class="titulo-tarjeta">
+          <mat-icon>location_on</mat-icon>
+          <strong>{{ (nombreEmpresa(empresaSeleccionada)) | translate }}</strong>
+          <span class="ubicacion">{{ (ubicacionEmpresa()) | translate }}</span>
+        </div>
+        <div class="valores">
+          <div class="valor"><mat-icon>thermostat</mat-icon><strong>{{ ultimo.temperature | number:'1.0-4':language.locale() }} °C</strong><span>{{ 'Temperatura' | translate }}</span></div>
+          <div class="valor"><mat-icon>water_drop</mat-icon><strong>{{ ultimo.humidity | number:'1.0-4':language.locale() }} %</strong><span>{{ 'Humedad' | translate }}</span></div>
+        </div>
+        <p class="pie">{{ 'Dato del' | translate }} {{ ultimo.date | date:(language.locale() === 'en-US' ? 'MM/dd/yyyy' : 'dd/MM/yyyy') : undefined : language.locale() }} {{ '· Fuente:' | translate }} {{ (ultimo.source) | translate }}</p>
+      } @else {
+        <p class="sin-dato"><mat-icon>cloud_off</mat-icon> {{ 'Esta empresa aún no tiene registros de clima.' | translate }}
+          @if (puedeEscribir()) { {{ 'Pulsa «Ver clima» para traer el clima de hoy.' | translate }} }</p>
+      }
+    </div>
   </div>
-  <div class="sincronizar">
-    <mat-form-field appearance="outline">
-      <mat-label>Empresa</mat-label>
-      <mat-select (selectionChange)="empresaSeleccionada = $event.value">
-        @for (e of empresas; track e.idBusinessEntity) {
-        <mat-option [value]="e.idBusinessEntity">{{ e.name }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    @if (puedeEscribir()) {
-      <button mat-flat-button class="btn-sincronizar" (click)="sincronizarClima()" [disabled]="sincronizando">
-        <mat-icon>sync</mat-icon> Sincronizar con Open-Meteo
-      </button>
-    }
-  </div>
-  <p>{{ mensaje }}</p>
+  <p aria-live="polite">{{ (mensaje) | translate }}</p>
+  <h2>{{ 'Historial' | translate }}</h2>
   <div>
     @if (dataSource.length > 0) {
+    <select [attr.aria-label]="'Fuente' | translate" [(ngModel)]="filtroSource" (ngModelChange)="pagina = 0">
+      <option value="">{{ 'Todas las fuentes' | translate }}</option>
+      @for (opcion of opcionesSource; track opcion) {
+      <option [value]="opcion">{{ opcion | translate }}</option>
+      }
+    </select>
     <div class="busqueda">
       <mat-icon aria-hidden="true">search</mat-icon>
-      <input type="search" aria-label="Buscar registros de clima" placeholder="Buscar por fecha, fuente o empresa" [value]="terminoBusqueda"
+      <input type="search" [attr.aria-label]=" 'Buscar registros de clima' | translate " [placeholder]=" 'Buscar por fecha, fuente o empresa' | translate " [value]="terminoBusqueda"
         (input)="actualizarBusqueda($event)">
       @if (terminoBusqueda) {
-      <button type="button" class="limpiar-busqueda" aria-label="Limpiar búsqueda" (click)="limpiarBusqueda()">
+      <button type="button" class="limpiar-busqueda" [attr.aria-label]=" 'Limpiar búsqueda' | translate " (click)="limpiarBusqueda()">
         <mat-icon>close</mat-icon>
       </button>
       }
@@ -38,40 +66,36 @@
     }
     @if (filasFiltradas.length > 0) {
     <table mat-table [dataSource]="filasPagina" class="mat-shadow-2">
-      <ng-container matColumnDef="C1">
-        <th mat-header-cell *matHeaderCellDef>ID</th>
-        <td mat-cell data-label="ID" *matCellDef="let element">{{ element.idWeatherData }}</td>
-      </ng-container>
       <ng-container matColumnDef="C2">
-        <th mat-header-cell *matHeaderCellDef>Fecha</th>
-        <td mat-cell data-label="Fecha" *matCellDef="let element">{{ element.date }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Fecha' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Fecha' | translate" *matCellDef="let element">{{ element.date | date:(language.locale() === 'en-US' ? 'MM/dd/yyyy' : 'dd/MM/yyyy') : undefined : language.locale() }}</td>
       </ng-container>
       <ng-container matColumnDef="C3">
-        <th mat-header-cell *matHeaderCellDef>Temperatura</th>
-        <td mat-cell data-label="Temperatura" *matCellDef="let element">{{ element.temperature }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Temperatura' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Temperatura' | translate" *matCellDef="let element">{{ element.temperature | number:'1.0-4':language.locale() }}</td>
       </ng-container>
       <ng-container matColumnDef="C4">
-        <th mat-header-cell *matHeaderCellDef>Humedad</th>
-        <td mat-cell data-label="Humedad" *matCellDef="let element">{{ element.humidity }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Humedad' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Humedad' | translate" *matCellDef="let element">{{ element.humidity | number:'1.0-4':language.locale() }}</td>
       </ng-container>
       <ng-container matColumnDef="C5">
-        <th mat-header-cell *matHeaderCellDef>Fuente</th>
-        <td mat-cell data-label="Fuente" *matCellDef="let element">{{ element.source }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Fuente' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Fuente' | translate" *matCellDef="let element">{{ (element.source) | translate }}</td>
       </ng-container>
       <ng-container matColumnDef="C6">
-        <th mat-header-cell *matHeaderCellDef>Empresa</th>
-        <td mat-cell data-label="Empresa" *matCellDef="let element">{{ nombreEmpresa(element.businessEntityId) }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Empresa' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Empresa' | translate" *matCellDef="let element">{{ (nombreEmpresa(element.businessEntityId)) | translate }}</td>
       </ng-container>
       <ng-container matColumnDef="C7">
-        <th mat-header-cell *matHeaderCellDef>Acciones</th>
-        <td mat-cell data-label="Acciones" *matCellDef="let element">
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Acciones' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Acciones' | translate" *matCellDef="let element">
           @if (puedeEscribir()) {
-            <a mat-icon-button class="btn-editar" [routerLink]="['/clima/editar', element.idWeatherData]" title="Editar">
+            <a mat-icon-button class="btn-editar" [routerLink]="['/clima/editar', element.idWeatherData]" [title]=" 'Editar' | translate " [attr.aria-label]=" 'Editar' | translate ">
               <mat-icon>edit</mat-icon>
             </a>
           }
-          @if (esAdmin()) {
-            <button mat-icon-button class="btn-eliminar" (click)="eliminarClima(element.idWeatherData)" title="Eliminar">
+          @if (puedeEscribir()) {
+            <button mat-icon-button class="btn-eliminar" (click)="eliminarClima(element.idWeatherData)" [title]=" 'Eliminar' | translate " [attr.aria-label]=" 'Eliminar' | translate ">
               <mat-icon>delete</mat-icon>
             </button>
           }
@@ -83,11 +107,13 @@
     </table>
     <mat-paginator [length]="filasFiltradas.length" [pageSize]="tamPagina" [pageIndex]="paginaActual"
       [hidePageSize]="true" [showFirstLastButtons]="true" (page)="cambiarPagina($event)"
-      aria-label="Cambiar de página"></mat-paginator>
+      [attr.aria-label]=" 'Cambiar de página' | translate "></mat-paginator>
     } @else if (dataSource.length > 0) {
-    <p>No se encontraron registros de clima con ese texto.</p>
+    <p>{{ 'No se encontraron registros de clima con ese texto.' | translate }}</p>
+    } @else if (cargando) {
+    <p>{{ 'Cargando…' | translate }}</p>
     } @else {
-    <p>No hay registros disponibles.</p>
+    <p>{{ 'No hay registros disponibles.' | translate }}</p>
     }
   </div>
 </div>

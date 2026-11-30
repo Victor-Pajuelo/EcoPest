@@ -1,3 +1,5 @@
+import { TranslatePipe } from '../../../services/language';
+import { Confirmservice } from '../../confirmdialog/confirmdialog'
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Loginservice } from '../../../services/loginservice';
@@ -11,7 +13,7 @@ import { Pestservice } from '../../../services/pestservice';
 
 @Component({
   selector: 'app-pestlistcomponent',
-  imports: [MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, RouterLink, FormsModule],
+  imports: [TranslatePipe, MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, RouterLink, FormsModule],
   templateUrl: './pestlistcomponent.html',
   styleUrl: './pestlistcomponent.css',
 })
@@ -19,15 +21,13 @@ export class Pestlistcomponent implements OnInit {
 
   // ADMIN y SUPERVISOR pueden registrar y editar; solo ADMIN elimina
   puedeEscribir(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN', 'ROLE_SUPERVISOR');
+    return this.loginS.puedeGestionarDatos();
   }
 
-  esAdmin(): boolean {
-    return this.loginS.tieneRol('ROLE_ADMIN');
-  }
 
-  displayedColumns: string[] = ['C1', 'C2', 'C3', 'C4', 'C5']
+  displayedColumns: string[] = ['C2', 'C3', 'C4', 'C5']
   dataSource: PestTypeDTO[] = []
+  cargando: boolean = true
   terminoBusqueda: string = ''
   // Paginacion: 5 registros por pagina
   readonly tamPagina: number = 5
@@ -38,7 +38,8 @@ export class Pestlistcomponent implements OnInit {
   constructor(
     private loginS: Loginservice,
     private s: Pestservice,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private confirmS: Confirmservice
   ) { }
 
   ngOnInit(): void {
@@ -48,10 +49,12 @@ export class Pestlistcomponent implements OnInit {
   obtenerPlagas(): void {
     this.s.getPests().subscribe({
       next: data => {
+        this.cargando = false
         this.dataSource = data
         this.cdr.detectChanges()
-      }, error: err => {
-        console.log(err)
+      }, error: () => {
+        this.cargando = false
+        this.mensaje = 'No se pudieron cargar los datos. Intente nuevamente.'
         this.cdr.detectChanges()
       }
     })
@@ -102,20 +105,21 @@ export class Pestlistcomponent implements OnInit {
   }
 
   eliminarPlaga(id: number): void {
-    if (!window.confirm(`¿Seguro que deseas eliminar la plaga #${id}? Esta acción no se puede deshacer.`)) {
-      return
-    }
-
-    this.s.deletePest(id).subscribe({
-      next: () => {
-        this.mensaje = ''
-        this.obtenerPlagas()
-        this.cdr.detectChanges()
-      }, error: err => {
-        console.log(err)
-        this.mensaje = 'No se pudo eliminar: el registro está siendo usado por otro.'
-        this.cdr.detectChanges()
+    this.confirmS.preguntar(id).subscribe(ok => {
+      if (!ok) {
+        return
       }
+
+      this.s.deletePest(id).subscribe({
+        next: () => {
+          this.mensaje = ''
+          this.obtenerPlagas()
+          this.cdr.detectChanges()
+        }, error: err => {
+          this.mensaje = 'No se pudo eliminar: el registro está siendo usado por otro.'
+          this.cdr.detectChanges()
+        }
+      })
     })
   }
 }

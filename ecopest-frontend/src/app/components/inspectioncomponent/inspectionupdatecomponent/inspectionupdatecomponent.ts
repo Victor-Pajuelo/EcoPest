@@ -1,3 +1,6 @@
+import { CalendarHeader } from '../../../services/calendar-header';
+import { provideLocalizedCalendar } from '../../../services/localized-calendar';
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -6,7 +9,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { InspectionDTO } from '../../../models/InspectionDTO';
 import { Inspectionservice } from '../../../services/inspectionservice';
 import { Businessservice } from '../../../services/businessservice';
@@ -14,12 +16,13 @@ import { Userservice } from '../../../services/userservice';
 
 @Component({
   selector: 'app-inspectionupdatecomponent',
-  imports: [ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatDatepickerModule],
+  imports: [TranslatePipe, ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatDatepickerModule],
   templateUrl: './inspectionupdatecomponent.html',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideLocalizedCalendar()],
   styleUrl: './inspectionupdatecomponent.css',
 })
 export class Inspectionupdatecomponent implements OnInit {
+  readonly calendarHeader = CalendarHeader;
 
   id: any = null
   item: any
@@ -64,7 +67,6 @@ export class Inspectionupdatecomponent implements OnInit {
         this.empresas = data
         this.cdr.detectChanges()
       }, error: err => {
-        console.log(err)
       }
     })
     this.userS.getUsers().subscribe({
@@ -72,7 +74,6 @@ export class Inspectionupdatecomponent implements OnInit {
         this.usuarios = data
         this.cdr.detectChanges()
       }, error: err => {
-        console.log(err)
       }
     })
 
@@ -93,7 +94,6 @@ export class Inspectionupdatecomponent implements OnInit {
         this.cdr.detectChanges()
       },
       error: (error) => {
-        console.log(error)
         this.mensaje = 'No se encontró el registro!!'
         this.cdr.detectChanges()
       }
@@ -102,6 +102,7 @@ export class Inspectionupdatecomponent implements OnInit {
 
   actualizarInspeccion(): void {
     if (this.form.invalid) {
+      this.form.markAllAsTouched()
       this.mensaje = 'Por favor, complete todos los campos correctamente!!'
       return
     }
@@ -123,7 +124,6 @@ export class Inspectionupdatecomponent implements OnInit {
         this.router.navigate(['/inspecciones/listar'])
       },
       error: (error) => {
-        console.log(error)
         this.mensaje = 'Error al actualizar!!'
         this.cdr.detectChanges()
       }

@@ -1,3 +1,5 @@
+import { Router } from '@angular/router';
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
@@ -11,7 +13,7 @@ import { Speciessearchcomponent } from '../speciessearchcomponent/speciessearchc
 
 @Component({
   selector: 'app-pestinsertcomponent',
-  imports: [ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, Speciessearchcomponent],
+  imports: [TranslatePipe, ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, Speciessearchcomponent],
   templateUrl: './pestinsertcomponent.html',
   styleUrl: './pestinsertcomponent.css',
 })
@@ -28,6 +30,7 @@ export class Pestinsertcomponent {
 
 
   constructor(
+    private router: Router,
     private s: Pestservice,
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef
@@ -41,6 +44,7 @@ export class Pestinsertcomponent {
 
   insertarPlaga(): void {
     if (this.form.invalid) {
+      this.form.markAllAsTouched()
       this.mensaje = 'Por favor, complete todos los campos correctamente!!'
       return
     }
@@ -53,13 +57,10 @@ export class Pestinsertcomponent {
 
     this.s.insertPest(dto).subscribe({
       next: () => {
-        this.mensaje = 'Registro guardado correctamente!!'
-        this.form.reset()
-        this.cdr.detectChanges()
+        void this.router.navigateByUrl('/plagas/listar')
       },
       error: (error) => {
         this.mensaje = 'Error al registrar!!'
-        console.log(error)
         this.cdr.detectChanges()
       }
     })

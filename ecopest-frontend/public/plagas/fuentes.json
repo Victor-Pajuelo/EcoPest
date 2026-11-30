@@ -1,0 +1,52 @@
+[
+  {
+    "nombre": "moscas",
+    "taxon": "Musca domestica",
+    "archivo": "moscas.jpg",
+    "autor": "no rights reserved",
+    "licencia": "cc0",
+    "observacion": "https://www.inaturalist.org/observations/38917364",
+    "origen": "https://inaturalist-open-data.s3.amazonaws.com/photos/61848581/medium.jpg",
+    "sha256": "d70983cc36f8b8bc177f2c4aab6d0b5f9d717faeeac124a52d2d5180b9b0459b"
+  },
+  {
+    "nombre": "cucaracha",
+    "archivo": "cucaracha.jpg",
+    "taxon": "Periplaneta americana",
+    "autor": "(c) Steve Kerr, some rights reserved (CC BY)",
+    "licencia": "cc-by",
+    "observacion": "https://www.inaturalist.org/observations/18782697",
+    "origen": "https://inaturalist-open-data.s3.amazonaws.com/photos/28767889/medium.jpg",
+    "sha256": "5ee20863e517d0e02db0de7c24f789c5b44eeceb56d513b7f57212fc019ed680"
+  },
+  {
+    "nombre": "roedores",
+    "archivo": "roedores.jpg",
+    "taxon": "Rattus norvegicus",
+    "autor": "(c) Juan Carlos Caicedo Hernández, some rights reserved (CC BY)",
+    "licencia": "cc-by",
+    "observacion": "https://www.inaturalist.org/observations/133708756",
+    "origen": "https://inaturalist-open-data.s3.amazonaws.com/photos/227790437/medium.jpeg",
+    "sha256": "4803512b7d8e5f0d7f448975deea04e3f2a7147518b493d09ee32926504a3ff0"
+  },
+  {
+    "nombre": "polilla",
+    "taxon": "Plodia interpunctella",
+    "archivo": "polilla.jpg",
+    "autor": "(c) Gilles San Martin, some rights reserved (CC BY-SA)",
+    "licencia": "cc-by-sa",
+    "observacion": "https://www.inaturalist.org/observations/39377392",
+    "origen": "https://inaturalist-open-data.s3.amazonaws.com/photos/62462578/medium.jpg",
+    "sha256": "9e8888b580691d9e611ddb8014a59b86f6981ddbd7d05677a1d9ad516cdca29f"
+  },
+  {
+    "nombre": "hormigas",
+    "taxon": "Polyergus longicornis",
+    "archivo": "hormigas.jpg",
+    "autor": "no rights reserved",
+    "licencia": "cc0",
+    "observacion": "https://www.inaturalist.org/observations/124844189",
+    "origen": "https://inaturalist-open-data.s3.amazonaws.com/photos/211654606/medium.jpeg",
+    "sha256": "ef446bd1b274e9c481fe5f7f48160851677bf1eaee99df67d23ebc26e7924df6"
+  }
+]

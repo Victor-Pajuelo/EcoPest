@@ -1,21 +1,33 @@
 <div class="container">
-  <h2>Lista de Recomendaciones</h2>
+  <h1>{{ 'Lista de Recomendaciones' | translate }}</h1>
   <div class="cabecera">
     @if (puedeEscribir()) {
       <a mat-flat-button class="btn-registrar" routerLink="/recomendaciones/insertar">
-        <mat-icon>add</mat-icon> Registrar
+        <mat-icon>add</mat-icon> {{ 'Registrar' | translate }}
       </a>
     }
   </div>
-  <p>{{ mensaje }}</p>
+  <p aria-live="polite">{{ (mensaje) | translate }}</p>
   <div>
     @if (dataSource.length > 0) {
+    <select [attr.aria-label]="'Estado' | translate" [(ngModel)]="filtroStatus" (ngModelChange)="pagina = 0">
+      <option value="">{{ 'Todos los estados' | translate }}</option>
+      @for (opcion of opcionesStatus; track opcion) {
+      <option [value]="opcion">{{ opcion | translate }}</option>
+      }
+    </select>
+    <select [attr.aria-label]="'Origen' | translate" [(ngModel)]="filtroOrigin" (ngModelChange)="pagina = 0">
+      <option value="">{{ 'Todos los orígenes' | translate }}</option>
+      @for (opcion of opcionesOrigin; track opcion) {
+      <option [value]="opcion">{{ opcion | translate }}</option>
+      }
+    </select>
     <div class="busqueda">
       <mat-icon aria-hidden="true">search</mat-icon>
-      <input type="search" aria-label="Buscar recomendaciones" placeholder="Buscar por descripción, estado o responsable" [value]="terminoBusqueda"
+      <input type="search" [attr.aria-label]=" 'Buscar recomendaciones' | translate " [placeholder]=" 'Buscar por descripción, estado o responsable o empresa' | translate " [value]="terminoBusqueda"
         (input)="actualizarBusqueda($event)">
       @if (terminoBusqueda) {
-      <button type="button" class="limpiar-busqueda" aria-label="Limpiar búsqueda" (click)="limpiarBusqueda()">
+      <button type="button" class="limpiar-busqueda" [attr.aria-label]=" 'Limpiar búsqueda' | translate " (click)="limpiarBusqueda()">
         <mat-icon>close</mat-icon>
       </button>
       }
@@ -23,40 +35,41 @@
     }
     @if (filasFiltradas.length > 0) {
     <table mat-table [dataSource]="filasPagina" class="mat-shadow-2">
-      <ng-container matColumnDef="C1">
-        <th mat-header-cell *matHeaderCellDef>ID</th>
-        <td mat-cell data-label="ID" *matCellDef="let element">{{ element.idRecommendation }}</td>
+      <ng-container matColumnDef="empresa">
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Empresa' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Empresa' | translate" *matCellDef="let element">{{ element.companyName || '—' }}</td>
       </ng-container>
+
       <ng-container matColumnDef="C2">
-        <th mat-header-cell *matHeaderCellDef>Descripción</th>
-        <td mat-cell data-label="Descripción" *matCellDef="let element">{{ element.description }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Descripción' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Descripción' | translate" *matCellDef="let element">{{ element.description }}</td>
       </ng-container>
       <ng-container matColumnDef="C3">
-        <th mat-header-cell *matHeaderCellDef>Origen</th>
-        <td mat-cell data-label="Origen" *matCellDef="let element">{{ element.origin }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Origen' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Origen' | translate" *matCellDef="let element">{{ (element.origin) | translate }}</td>
       </ng-container>
       <ng-container matColumnDef="C4">
-        <th mat-header-cell *matHeaderCellDef>Estado</th>
-        <td mat-cell data-label="Estado" *matCellDef="let element">{{ element.status }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Estado' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Estado' | translate" *matCellDef="let element">{{ (element.status) | translate }}</td>
       </ng-container>
       <ng-container matColumnDef="C5">
-        <th mat-header-cell *matHeaderCellDef>Incidente</th>
-        <td mat-cell data-label="Incidente" *matCellDef="let element">{{ nombreIncidente(element.incidentId) }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Incidente' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Incidente' | translate" *matCellDef="let element">{{ nombreIncidente(element.incidentId) }}</td>
       </ng-container>
       <ng-container matColumnDef="C6">
-        <th mat-header-cell *matHeaderCellDef>Responsable</th>
-        <td mat-cell data-label="Responsable" *matCellDef="let element">{{ nombreUsuario(element.responsibleUserId) }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Responsable' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Responsable' | translate" *matCellDef="let element">{{ nombreUsuario(element.responsibleUserId) }}</td>
       </ng-container>
       <ng-container matColumnDef="C7">
-        <th mat-header-cell *matHeaderCellDef>Acciones</th>
-        <td mat-cell data-label="Acciones" *matCellDef="let element">
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Acciones' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Acciones' | translate" *matCellDef="let element">
           @if (puedeEscribir()) {
-            <a mat-icon-button class="btn-editar" [routerLink]="['/recomendaciones/editar', element.idRecommendation]" title="Editar">
+            <a mat-icon-button class="btn-editar" [routerLink]="['/recomendaciones/editar', element.idRecommendation]" [title]=" 'Editar' | translate " [attr.aria-label]=" 'Editar' | translate ">
               <mat-icon>edit</mat-icon>
             </a>
           }
-          @if (esAdmin()) {
-            <button mat-icon-button class="btn-eliminar" (click)="eliminarRecomendacion(element.idRecommendation)" title="Eliminar">
+          @if (puedeEscribir()) {
+            <button mat-icon-button class="btn-eliminar" (click)="eliminarRecomendacion(element.idRecommendation)" [title]=" 'Eliminar' | translate " [attr.aria-label]=" 'Eliminar' | translate ">
               <mat-icon>delete</mat-icon>
             </button>
           }
@@ -68,11 +81,13 @@
     </table>
     <mat-paginator [length]="filasFiltradas.length" [pageSize]="tamPagina" [pageIndex]="paginaActual"
       [hidePageSize]="true" [showFirstLastButtons]="true" (page)="cambiarPagina($event)"
-      aria-label="Cambiar de página"></mat-paginator>
+      [attr.aria-label]=" 'Cambiar de página' | translate "></mat-paginator>
     } @else if (dataSource.length > 0) {
-    <p>No se encontraron recomendaciones con ese texto.</p>
+    <p>{{ 'No se encontraron recomendaciones con ese texto.' | translate }}</p>
+    } @else if (cargando) {
+    <p>{{ 'Cargando…' | translate }}</p>
     } @else {
-    <p>No hay registros disponibles.</p>
+    <p>{{ 'No hay registros disponibles.' | translate }}</p>
     }
   </div>
 </div>

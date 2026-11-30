@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -13,7 +14,7 @@ import { Businessservice } from '../../../services/businessservice';
 
 @Component({
   selector: 'app-userupdatecomponent',
-  imports: [ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatCheckboxModule],
+  imports: [TranslatePipe, ReactiveFormsModule, MatInputModule, MatFormFieldModule, MatButtonModule, MatSelectModule, MatCheckboxModule],
   templateUrl: './userupdatecomponent.html',
   styleUrl: './userupdatecomponent.css',
 })
@@ -38,7 +39,7 @@ export class Userupdatecomponent implements OnInit {
     this.form = this.fb.group({
       name: ['', [Validators.required]],
       email: ['', [Validators.required, Validators.email, Validators.pattern('^[^@\\s]+@[^@\\s]+\\.[a-zA-Z]{2,}$')]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
+      password: ['', [Validators.minLength(8), Validators.maxLength(100)]],
       roleId: [null, [Validators.required]],
       businessEntityId: [null, [Validators.required]],
       active: [true, []]
@@ -58,7 +59,6 @@ export class Userupdatecomponent implements OnInit {
         this.roles = data
         this.cdr.detectChanges()
       }, error: err => {
-        console.log(err)
       }
     })
     this.businessS.getBusinesses().subscribe({
@@ -66,7 +66,6 @@ export class Userupdatecomponent implements OnInit {
         this.empresas = data
         this.cdr.detectChanges()
       }, error: err => {
-        console.log(err)
       }
     })
 
@@ -87,7 +86,6 @@ export class Userupdatecomponent implements OnInit {
         this.cdr.detectChanges()
       },
       error: (error) => {
-        console.log(error)
         this.mensaje = 'No se encontró el registro!!'
         this.cdr.detectChanges()
       }
@@ -100,6 +98,7 @@ export class Userupdatecomponent implements OnInit {
       return
     }
     if (this.form.invalid) {
+      this.form.markAllAsTouched()
       this.mensaje = 'Por favor, complete todos los campos correctamente!!'
       return
     }
@@ -120,7 +119,6 @@ export class Userupdatecomponent implements OnInit {
         this.router.navigate(['/usuarios/listar'])
       },
       error: (error) => {
-        console.log(error)
         this.mensaje = 'Error al actualizar!!'
         this.cdr.detectChanges()
       }

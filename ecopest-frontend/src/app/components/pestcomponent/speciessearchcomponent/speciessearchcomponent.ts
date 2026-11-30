@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../../services/language';
 import { ChangeDetectorRef, Component, EventEmitter, Output } from '@angular/core';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -8,7 +9,7 @@ import { Pestservice } from '../../../services/pestservice';
 
 @Component({
   selector: 'app-speciessearchcomponent',
-  imports: [MatInputModule, MatFormFieldModule, MatButtonModule, MatIconModule],
+  imports: [TranslatePipe, MatInputModule, MatFormFieldModule, MatButtonModule, MatIconModule],
   templateUrl: './speciessearchcomponent.html',
   styleUrl: './speciessearchcomponent.css',
 })
@@ -39,7 +40,6 @@ export class Speciessearchcomponent {
         }
         this.cdr.detectChanges()
       }, error: err => {
-        console.log(err)
         this.buscando = false
         this.mensaje = 'No se pudo consultar iNaturalist'
         this.cdr.detectChanges()

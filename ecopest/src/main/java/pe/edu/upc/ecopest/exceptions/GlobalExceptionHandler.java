@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.AccountStatusException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -23,17 +24,17 @@ public class GlobalExceptionHandler {
             HttpMessageNotReadableException ex, HttpServletRequest request) {
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
-                "Malformed or invalid request body",
+                localized(request, "Malformed or invalid request body", "El cuerpo de la solicitud no es válido"),
                 request.getRequestURI());
         return ResponseEntity.badRequest().body(error);
     }
 
-    @ExceptionHandler(BadCredentialsException.class)
+    @ExceptionHandler({BadCredentialsException.class, AccountStatusException.class})
     public ResponseEntity<ErrorResponse> handleBadCredentials(
-            BadCredentialsException ex, HttpServletRequest request) {
+            HttpServletRequest request) {
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.UNAUTHORIZED.value(),
-                "Invalid username or password",
+                localized(request, "Invalid username or password", "Correo o contraseña incorrectos"),
                 request.getRequestURI());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
     }
@@ -66,7 +67,8 @@ public class GlobalExceptionHandler {
             org.springframework.dao.DataIntegrityViolationException ex, HttpServletRequest request) {
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.CONFLICT.value(),
-                "The record conflicts with existing data (duplicate value or it is still referenced)",
+                localized(request, "The record conflicts with existing data (duplicate value or it is still referenced)",
+                        "El registro está duplicado o vinculado a otros datos"),
                 request.getRequestURI());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
@@ -82,7 +84,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ExternalServiceException.class)
     public ResponseEntity<ErrorResponse> handleExternalService(
             ExternalServiceException ex, HttpServletRequest request) {
-        log.error("External service error: {}", ex.getMessage(), ex.getCause());
+        log.warn("External service error: {}", ex.getMessage());
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.BAD_GATEWAY.value(), ex.getMessage(), request.getRequestURI());
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(error);
@@ -94,5 +96,10 @@ public class GlobalExceptionHandler {
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.TOO_MANY_REQUESTS.value(), ex.getMessage(), request.getRequestURI());
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(error);
+    }
+
+    private String localized(HttpServletRequest request, String english, String spanish) {
+        String language = request.getHeader("Accept-Language");
+        return language != null && language.toLowerCase(java.util.Locale.ROOT).startsWith("es") ? spanish : english;
     }
 }

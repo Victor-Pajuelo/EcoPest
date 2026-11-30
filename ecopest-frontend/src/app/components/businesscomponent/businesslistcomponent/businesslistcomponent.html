@@ -1,21 +1,21 @@
 <div class="container">
-  <h2>Lista de Empresas</h2>
+  <h1>{{ 'Lista de Empresas' | translate }}</h1>
   <div class="cabecera">
     @if (puedeEscribir()) {
       <a mat-flat-button class="btn-registrar" routerLink="/empresas/insertar">
-        <mat-icon>add</mat-icon> Registrar
+        <mat-icon>add</mat-icon> {{ 'Registrar' | translate }}
       </a>
     }
   </div>
-  <p>{{ mensaje }}</p>
+  <p aria-live="polite">{{ (mensaje) | translate }}</p>
   <div>
     @if (dataSource.length > 0) {
     <div class="busqueda">
       <mat-icon aria-hidden="true">search</mat-icon>
-      <input type="search" aria-label="Buscar empresas" placeholder="Buscar por nombre, tipo o empresa" [value]="terminoBusqueda"
+      <input type="search" [attr.aria-label]=" 'Buscar empresas' | translate " [placeholder]=" 'Buscar por nombre, tipo o empresa' | translate " [value]="terminoBusqueda"
         (input)="actualizarBusqueda($event)">
       @if (terminoBusqueda) {
-      <button type="button" class="limpiar-busqueda" aria-label="Limpiar búsqueda" (click)="limpiarBusqueda()">
+      <button type="button" class="limpiar-busqueda" [attr.aria-label]=" 'Limpiar búsqueda' | translate " (click)="limpiarBusqueda()">
         <mat-icon>close</mat-icon>
       </button>
       }
@@ -23,49 +23,56 @@
     }
     @if (filasFiltradas.length > 0) {
     <table mat-table [dataSource]="filasPagina" class="mat-shadow-2">
-      <ng-container matColumnDef="C1">
-        <th mat-header-cell *matHeaderCellDef>ID</th>
-        <td mat-cell data-label="ID" *matCellDef="let element">{{ element.idBusinessEntity }}</td>
-      </ng-container>
       <ng-container matColumnDef="C2">
-        <th mat-header-cell *matHeaderCellDef>Nombre</th>
-        <td mat-cell data-label="Nombre" *matCellDef="let element">{{ element.name }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Nombre' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Nombre' | translate" *matCellDef="let element">{{ element.name }}</td>
       </ng-container>
       <ng-container matColumnDef="C3">
-        <th mat-header-cell *matHeaderCellDef>Tipo</th>
-        <td mat-cell data-label="Tipo" *matCellDef="let element">{{ element.type }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Tipo' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Tipo' | translate" *matCellDef="let element">{{ (element.type) | translate }}</td>
       </ng-container>
       <ng-container matColumnDef="C4">
-        <th mat-header-cell *matHeaderCellDef>Empresa</th>
-        <td mat-cell data-label="Empresa" *matCellDef="let element">{{ element.companyName }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Empresa' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Empresa' | translate" *matCellDef="let element">{{ element.companyName }}</td>
       </ng-container>
       <ng-container matColumnDef="C5">
-        <th mat-header-cell *matHeaderCellDef>Activo</th>
-        <td mat-cell data-label="Activo" *matCellDef="let element">{{ element.active ? 'Sí' : 'No' }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Activo' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Activo' | translate" *matCellDef="let element">{{ (element.active ? 'Sí' : 'No') | translate }}</td>
       </ng-container>
       
+      <ng-container matColumnDef="ubicacion">
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Ubicación' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Ubicación' | translate" *matCellDef="let element">
+          @if (element.latitude != null && element.longitude != null) {
+            {{ element.latitude }}, {{ element.longitude }}
+          } @else {
+            &mdash;
+          }
+        </td>
+      </ng-container>
+
       <ng-container matColumnDef="C6">
-        <th mat-header-cell *matHeaderCellDef>Acciones</th>
-        <td mat-cell data-label="Acciones" *matCellDef="let element">
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Acciones' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Acciones' | translate" *matCellDef="let element">
 
           <a mat-icon-button class="btn-ver"
             [routerLink]="['/empresas/ver', element.idBusinessEntity]"
-            title="Ver detalle" aria-label="Ver detalle">
+            [title]=" 'Ver detalle' | translate " [attr.aria-label]=" 'Ver detalle' | translate ">
             <mat-icon>visibility</mat-icon>
           </a>
 
           @if (puedeEscribir()) {
             <a mat-icon-button class="btn-editar"
               [routerLink]="['/empresas/editar', element.idBusinessEntity]"
-              title="Editar">
+              [title]=" 'Editar' | translate " [attr.aria-label]=" 'Editar' | translate ">
               <mat-icon>edit</mat-icon>
             </a>
           }
 
-          @if (esAdmin()) {
+          @if (puedeEscribir()) {
             <button mat-icon-button class="btn-eliminar"
                     (click)="eliminarEmpresa(element.idBusinessEntity)"
-                    title="Eliminar">
+                    [title]=" 'Eliminar' | translate " [attr.aria-label]=" 'Eliminar' | translate ">
               <mat-icon>delete</mat-icon>
             </button>
           }
@@ -79,11 +86,13 @@
     </table>
     <mat-paginator [length]="filasFiltradas.length" [pageSize]="tamPagina" [pageIndex]="paginaActual"
       [hidePageSize]="true" [showFirstLastButtons]="true" (page)="cambiarPagina($event)"
-      aria-label="Cambiar de página"></mat-paginator>
+      [attr.aria-label]=" 'Cambiar de página' | translate "></mat-paginator>
     } @else if (dataSource.length > 0) {
-    <p>No se encontraron empresas con ese texto.</p>
+    <p>{{ 'No se encontraron empresas con ese texto.' | translate }}</p>
+    } @else if (cargando) {
+    <p>{{ 'Cargando…' | translate }}</p>
     } @else {
-    <p>No hay registros disponibles.</p>
+    <p>{{ 'No hay registros disponibles.' | translate }}</p>
     }
   </div>
 </div>

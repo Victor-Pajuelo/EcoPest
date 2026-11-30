@@ -1,28 +1,32 @@
 <div class="container">
-  <h2><mat-icon>visibility</mat-icon> Detalle de la evidencia</h2>
-  <p>{{ mensaje }}</p>
+  <h1><mat-icon>visibility</mat-icon> {{ 'Detalle de la evidencia' | translate }}</h1>
+  <p aria-live="polite">{{ (mensaje) | translate }}</p>
   <div class="perfil">
-    @if (esImagen() && !imagenRota) {
-      <img class="preview" [src]="evidencia.fileUrl" alt="Evidencia" (error)="marcarRota()">
+    @if (archivoNoDisponible(evidencia.fileUrl)) {
+      <div class="avatar"><mat-icon>broken_image</mat-icon></div>
+      <p class="aviso">{{ 'El archivo original no esta disponible en la entrega. Agregue un enlace real al editar la evidencia.' | translate }}</p>
+    } @else if (esImagen() && !imagenRota) {
+      <img class="preview" [src]="evidencia.fileUrl" [alt]=" 'Evidencia' | translate " (error)="marcarRota()">
     } @else if (esImagen()) {
       <div class="avatar"><mat-icon>broken_image</mat-icon></div>
-      <p class="aviso">No se pudo cargar la imagen. Revisa que el enlace sea correcto.</p>
+      <p class="aviso">{{ 'No se pudo cargar la imagen. Revisa que el enlace sea correcto.' | translate }}</p>
     } @else {
       <div class="avatar"><mat-icon>description</mat-icon></div>
     }
-    <div class="dato"><span>ID</span><strong>{{ evidencia.idEvidence }}</strong></div>
-    <div class="dato"><span>Tipo</span><strong>{{ evidencia.fileType }}</strong></div>
-    <div class="dato"><span>Fecha de carga</span><strong>{{ evidencia.uploadDate }}</strong></div>
-    <div class="dato"><span>Incidente</span><strong>{{ incidente || '-' }}</strong></div>
-    <div class="dato"><span>Archivo</span>
+    <div class="dato"><span>{{ 'Tipo' | translate }}</span><strong>{{ (evidencia.fileType) | translate }}</strong></div>
+    <div class="dato"><span>{{ 'Fecha de carga' | translate }}</span><strong>{{ evidencia.uploadDate | date:'short' : undefined : language.locale() }}</strong></div>
+    <div class="dato"><span>{{ 'Incidente' | translate }}</span><strong>{{ incidente || '-' }}</strong></div>
+    <div class="dato"><span>{{ 'Archivo' | translate }}</span>
       <strong>
-        @if (evidencia.fileUrl) {
-          <a [href]="evidencia.fileUrl" target="_blank" rel="noopener">Abrir archivo</a>
+        @if (archivoNoDisponible(evidencia.fileUrl)) {
+          {{ 'Archivo pendiente de recuperar' | translate }}
+        } @else if (evidencia.fileUrl) {
+          <a [href]="evidencia.fileUrl" target="_blank" rel="noopener">{{ 'Abrir archivo' | translate }}</a>
         } @else { - }
       </strong>
     </div>
   </div>
   <a mat-flat-button class="btn-volver" routerLink="/evidencias/listar">
-    <mat-icon>arrow_back</mat-icon> Volver
+    <mat-icon>arrow_back</mat-icon> {{ 'Volver' | translate }}
   </a>
 </div>

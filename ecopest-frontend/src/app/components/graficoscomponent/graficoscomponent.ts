@@ -1,3 +1,8 @@
+import { DecimalPipe } from '@angular/common';
+import { LanguageService } from '../../services/language';
+import { LocalizedChartPipe } from '../../services/localized-chart';
+import { inject } from '@angular/core';
+import { TranslatePipe } from '../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ChartData, ChartOptions } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
@@ -6,6 +11,7 @@ import { Menucomponent } from '../menucomponent/menucomponent';
 import { Reportservice } from '../../services/reportservice';
 import { Weatherservice } from '../../services/weatherservice';
 import { Businessservice } from '../../services/businessservice';
+import { Loginservice } from '../../services/loginservice';
 import { Userservice } from '../../services/userservice';
 import { Inspectionservice } from '../../services/inspectionservice';
 import { Incidentservice } from '../../services/incidentservice';
@@ -15,12 +21,14 @@ import { AverageWeatherDTO } from '../../models/AverageWeatherDTO';
 
 @Component({
   selector: 'app-graficoscomponent',
-  imports: [BaseChartDirective, MatIconModule, Menucomponent],
+  imports: [DecimalPipe, LocalizedChartPipe, TranslatePipe, BaseChartDirective, MatIconModule, Menucomponent],
   templateUrl: './graficoscomponent.html',
   styleUrl: './graficoscomponent.css',
 })
 export class Graficoscomponent implements OnInit {
+  readonly language = inject(LanguageService);
 
+  cargandoPlagas = true
   mensaje: string = 'Cargando datos del servidor, puede tardar unos segundos...'
 
   // Tarjetas con los totales
@@ -31,37 +39,38 @@ export class Graficoscomponent implements OnInit {
   totalRecomendaciones: number = 0
 
   // Colores verdes de EcoPest para las porciones y las barras
-  colores: string[] = ['#0aae4e', '#5df160', '#8df9c0', '#67ad87', '#bbf580', '#f5c542', '#f28b82']
+  colores: string[] = ['#067a37', '#5df160', '#8df9c0', '#67ad87', '#bbf580', '#f5c542', '#f28b82']
 
   // Colores por nivel de riesgo: verde = bajo, amarillo = medio, rojo = alto
-  coloresRiesgo: any = { BAJO: '#0aae4e', MEDIO: '#f5c542', ALTO: '#f28b82' }
+  coloresRiesgo: any = { BAJO: '#067a37', MEDIO: '#f5c542', ALTO: '#f28b82' }
 
   // Grafico 1: incidentes por plaga (barras)
-  plagaData: ChartData<'bar'> = {
+  plagaData: ChartData<'bar', number[], string> = {
     labels: [],
     datasets: [{ label: 'Incidentes', data: [], backgroundColor: this.colores, borderWidth: 1 }],
   }
 
   // Grafico 2: incidentes por nivel de riesgo (dona)
-  riesgoData: ChartData<'doughnut'> = {
+  riesgoData: ChartData<'doughnut', number[], string> = {
     labels: [],
     datasets: [{ label: 'Incidentes', data: [], backgroundColor: this.colores, borderWidth: 1 }],
   }
 
   // Grafico 3: inspecciones por empresa (barras horizontales)
-  inspeccionData: ChartData<'bar'> = {
+  errorInspecciones = false;
+  inspeccionData: ChartData<'bar', number[], string> = {
     labels: [],
-    datasets: [{ label: 'Inspecciones', data: [], backgroundColor: '#0aae4e', borderWidth: 1 }],
+    datasets: [{ label: 'Inspecciones', data: [], backgroundColor: '#067a37', borderWidth: 1 }],
   }
 
   // Grafico 4: usuarios por rol (torta)
-  rolData: ChartData<'pie'> = {
+  rolData: ChartData<'pie', number[], string> = {
     labels: [],
     datasets: [{ label: 'Usuarios', data: [], backgroundColor: this.colores, borderWidth: 1 }],
   }
 
   // Grafico 5: promedio de temperatura y humedad por empresa (barras agrupadas)
-  climaData: ChartData<'bar'> = {
+  climaData: ChartData<'bar', number[], string> = {
     labels: [],
     datasets: [
       { label: 'Temperatura (°C)', data: [], backgroundColor: '#f5c542', borderWidth: 1 },
@@ -70,11 +79,30 @@ export class Graficoscomponent implements OnInit {
   }
 
   // Opciones para torta y dona
-  opcionesTorta: ChartOptions<'pie' | 'doughnut'> = {
+  opcionesTorta: ChartOptions<'pie'> = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
       legend: { display: true, position: 'bottom' },
+    },
+  }
+
+  opcionesRiesgo: ChartOptions<'doughnut'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: true, position: 'bottom' },
+      tooltip: {
+        callbacks: {
+          label: context => {
+            const total = context.dataset.data.reduce((suma, dato) => suma + Number(dato), 0)
+            const porcentaje = new Intl.NumberFormat(this.language.locale(), {
+              style: 'percent', maximumFractionDigits: 1
+            }).format(total ? Number(context.raw) / total : 0)
+            return `${context.label}: ${porcentaje}`
+          },
+        },
+      },
     },
   }
 
@@ -100,6 +128,15 @@ export class Graficoscomponent implements OnInit {
     },
     scales: {
       x: { beginAtZero: true, ticks: { precision: 0 } },
+      y: {
+        ticks: {
+          autoSkip: false,
+          callback(value) {
+            const nombre = this.getLabelForValue(Number(value))
+            return nombre.match(/.{1,24}(?:\s|$)|.{1,24}/g)?.map(linea => linea.trim()) ?? nombre
+          },
+        },
+      },
     },
   }
 
@@ -116,6 +153,7 @@ export class Graficoscomponent implements OnInit {
   }
 
   constructor(
+    private loginS: Loginservice,
     private rS: Reportservice,
     private weatherS: Weatherservice,
     private businessS: Businessservice,
@@ -125,6 +163,14 @@ export class Graficoscomponent implements OnInit {
     private recommendationS: Recommendationservice,
     private cdr: ChangeDetectorRef
   ) { }
+
+  esAdmin(): boolean {
+    return this.loginS.tieneRol('ROLE_ADMIN');
+  }
+
+  puedeVerRoles(): boolean {
+    return this.loginS.tieneRol('ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_TESTER');
+  }
 
   ngOnInit(): void {
     this.obtenerTotales()
@@ -138,7 +184,7 @@ export class Graficoscomponent implements OnInit {
         this.cdr.detectChanges()
       }, error: err => this.mostrarError(err)
     })
-    this.userS.getUsers().subscribe({
+    if (this.esAdmin()) this.userS.getUsers().subscribe({
       next: data => {
         this.totalUsuarios = data.length
         this.cdr.detectChanges()
@@ -168,13 +214,17 @@ export class Graficoscomponent implements OnInit {
     // 1) Incidentes por plaga
     this.rS.incidentsByPest().subscribe({
       next: (data: CountDTO[]) => {
+        this.cargandoPlagas = false
         this.plagaData = {
           labels: data.map(item => item.name),
           datasets: [{ label: 'Incidentes', data: data.map(item => item.quantity), backgroundColor: this.colores, borderWidth: 1 }],
         }
         this.mensaje = ''
         this.cdr.detectChanges()
-      }, error: err => this.mostrarError(err)
+      }, error: err => {
+        this.cargandoPlagas = false
+        this.mostrarError(err)
+      }
     })
 
     // 2) Incidentes por nivel de riesgo
@@ -194,19 +244,23 @@ export class Graficoscomponent implements OnInit {
       next: (data: CountDTO[]) => {
         this.inspeccionData = {
           labels: data.map(item => item.name),
-          datasets: [{ label: 'Inspecciones', data: data.map(item => item.quantity), backgroundColor: '#0aae4e', borderWidth: 1 }],
+          datasets: [{ label: 'Inspecciones', data: data.map(item => item.quantity), backgroundColor: '#067a37', borderWidth: 1 }],
         }
-        this.mensaje = ''
+        this.errorInspecciones = false;
         this.cdr.detectChanges()
-      }, error: err => this.mostrarError(err)
+      }, error: () => {
+        this.errorInspecciones = true;
+        this.cdr.detectChanges();
+      }
     })
 
     // 4) Usuarios por rol
-    this.rS.usersByRole().subscribe({
+    if (this.puedeVerRoles()) this.rS.usersByRole().subscribe({
       next: (data: CountDTO[]) => {
+        const rolesConUsuarios = data.filter(item => item.quantity > 0)
         this.rolData = {
-          labels: data.map(item => item.name),
-          datasets: [{ label: 'Usuarios', data: data.map(item => item.quantity), backgroundColor: this.colores, borderWidth: 1 }],
+          labels: rolesConUsuarios.map(item => item.name),
+          datasets: [{ label: 'Usuarios', data: rolesConUsuarios.map(item => item.quantity), backgroundColor: this.colores, borderWidth: 1 }],
         }
         this.mensaje = ''
         this.cdr.detectChanges()
@@ -230,7 +284,6 @@ export class Graficoscomponent implements OnInit {
   }
 
   mostrarError(err: any): void {
-    console.log(err)
     this.mensaje = 'No se pudieron cargar algunos datos. Revise que el servidor esté activo.'
     this.cdr.detectChanges()
   }

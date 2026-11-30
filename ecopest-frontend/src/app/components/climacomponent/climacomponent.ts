@@ -1,3 +1,6 @@
+import { inject } from '@angular/core';
+import { LanguageService } from '../../services/language';
+import { TranslatePipe } from '../../services/language';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
@@ -8,11 +11,12 @@ import { Weatherservice } from '../../services/weatherservice';
 
 @Component({
   selector: 'app-climacomponent',
-  imports: [MatIconModule, DatePipe, DecimalPipe],
+  imports: [TranslatePipe, MatIconModule, DatePipe, DecimalPipe],
   templateUrl: './climacomponent.html',
   styleUrl: './climacomponent.css',
 })
 export class Climacomponent implements OnInit {
+  readonly language = inject(LanguageService);
 
   clima: ClimaDTO = new ClimaDTO()
   cargado: boolean = false
@@ -30,7 +34,8 @@ export class Climacomponent implements OnInit {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         pos => this.obtenerClima(pos.coords.latitude, pos.coords.longitude),
-        () => this.obtenerClima(-12.0464, -77.0428)
+        () => this.obtenerClima(-12.0464, -77.0428),
+        { timeout: 5000, maximumAge: 300000 }
       )
     } else {
       this.obtenerClima(-12.0464, -77.0428)
@@ -40,6 +45,8 @@ export class Climacomponent implements OnInit {
   obtenerClima(latitud: number, longitud: number): void {
     this.latitud = latitud
     this.longitud = longitud
+    this.cargado = false
+    this.mensaje = ''
     this.obtenerPronostico(latitud, longitud)
     this.obtenerLugar(latitud, longitud)
     this.cS.getClima(latitud, longitud).subscribe({
@@ -48,7 +55,6 @@ export class Climacomponent implements OnInit {
         this.cargado = true
         this.cdr.detectChanges()
       }, error: err => {
-        console.log(err)
         this.mensaje = 'No se pudo obtener el clima'
         this.cdr.detectChanges()
       }
@@ -59,13 +65,12 @@ export class Climacomponent implements OnInit {
   obtenerLugar(latitud: number, longitud: number): void {
     this.cS.getLugar(latitud, longitud).subscribe({
       next: data => {
-        const d = data.address
+        const d = data.address || {}
         const distrito = d.suburb || d.city_district || d.quarter || d.neighbourhood || d.village || ''
         const ciudad = d.city || d.town || d.state || ''
         this.lugar = [distrito, ciudad].filter(x => x).join(', ')
         this.cdr.detectChanges()
       }, error: err => {
-        console.log(err)
       }
     })
   }
@@ -82,8 +87,7 @@ export class Climacomponent implements OnInit {
         this.pronostico = data
         this.cdr.detectChanges()
       }, error: err => {
-        console.log(err)
-        this.mensajePronostico = 'No se pudo obtener el pronóstico. El servidor gratuito tarda en iniciar; vuelva a intentar en unos segundos.'
+        this.mensajePronostico = 'No se pudo obtener el pronóstico. Revise su conexión y vuelva a intentar.'
         this.cdr.detectChanges()
       }
     })

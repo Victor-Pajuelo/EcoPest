@@ -59,6 +59,17 @@ class LoginControllerTest {
     }
 
     @Test
+    void authenticatesExistingShortPasswordsInsteadOfRejectingTheirLength() throws Exception {
+        mockMvc.perform(post("/login")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {"username":"test@example.invalid","password":"legacy"}
+                                """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Invalid username or password"));
+    }
+
+    @Test
     void returnsStructuredBadRequestForMalformedJson() throws Exception {
         mockMvc.perform(post("/login")
                         .contentType(APPLICATION_JSON)
@@ -67,5 +78,39 @@ class LoginControllerTest {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.message").value("Malformed or invalid request body"))
                 .andExpect(jsonPath("$.path").value("/login"));
+    }
+
+    @Test
+    void returnsTokenAndAuthenticatedUsernameWithoutCredentials() {
+        var tokens = org.mockito.Mockito.mock(pe.edu.upc.ecopest.security.JwtTokenService.class);
+        var user = org.springframework.security.core.userdetails.User.withUsername("canonical")
+                .password("unused").roles("TESTER").build();
+        org.mockito.Mockito.when(tokens.generateToken(user)).thenReturn("test-token");
+        var controller = new LoginController(request -> {
+            org.junit.jupiter.api.Assertions.assertEquals("alias", request.getPrincipal());
+            org.junit.jupiter.api.Assertions.assertEquals("test-password", request.getCredentials());
+            return org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+                    .authenticated(user, null, user.getAuthorities());
+        }, tokens);
+        var request = new pe.edu.upc.ecopest.dtos.LoginRequestDTO();
+        request.setUsername("alias");
+        request.setPassword("test-password");
+        var response = controller.login(request);
+        org.junit.jupiter.api.Assertions.assertEquals(200, response.getStatusCode().value());
+        org.junit.jupiter.api.Assertions.assertEquals("test-token", response.getBody().getToken());
+        org.junit.jupiter.api.Assertions.assertEquals("canonical", response.getBody().getUsername());
+    }
+
+    @Test
+    void disabledAccountUsesGenericUnauthorizedResponse() throws Exception {
+        var mvc = MockMvcBuilders.standaloneSetup(new LoginController(request -> {
+            throw new org.springframework.security.authentication.DisabledException("Account disabled");
+        }, null)).setControllerAdvice(new GlobalExceptionHandler()).build();
+        mvc.perform(post("/login").contentType(APPLICATION_JSON)
+                        .content("""
+                                {"username":"demo","password":"test-password"}
+                                """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Invalid username or password"));
     }
 }

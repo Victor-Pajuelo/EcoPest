@@ -1,25 +1,27 @@
 <div class="container">
   <div>
-    <h2>Registro de Rol</h2>
+    <h1>{{ 'Registro de Rol' | translate }}</h1>
   </div>
   <div>
     <form [formGroup]="form" (ngSubmit)="insertarRol()">
       <mat-form-field class="example-full-width">
-        <mat-label>Nombre</mat-label>
+        <mat-label>{{ 'Nombre' | translate }}</mat-label>
         <input matInput type="text" formControlName="name">
+              <mat-error>@if (form.get('name')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field class="example-full-width">
-        <mat-label>Descripción</mat-label>
+        <mat-label>{{ 'Descripción' | translate }}</mat-label>
         <textarea matInput rows="3" formControlName="description"></textarea>
+              <mat-error>@if (form.get('description')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <section class="example-section">
-        <mat-checkbox class="example-margin" formControlName="active">Activo</mat-checkbox>
+        <mat-checkbox class="example-margin" formControlName="active">{{ 'Activo' | translate }}</mat-checkbox>
       </section>
 
-      <button matButton type="submit">Registrar</button>
+      <button matButton type="submit">{{ 'Registrar' | translate }}</button>
     </form>
-    <p>{{ mensaje }}</p>
+    <p aria-live="polite">{{ (mensaje) | translate }}</p>
   </div>
 </div>

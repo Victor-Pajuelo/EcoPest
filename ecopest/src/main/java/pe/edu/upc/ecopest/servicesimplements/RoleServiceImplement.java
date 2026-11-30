@@ -17,6 +17,7 @@ public class RoleServiceImplement implements IRoleService {
 
     @Override
     public void insert(Role role) {
+        validateUniqueName(role);
         repository.save(role);
     }
 
@@ -37,7 +38,16 @@ public class RoleServiceImplement implements IRoleService {
 
     @Override
     public void update(Role role) {
+        validateUniqueName(role);
         repository.save(role);
+    }
+
+    private void validateUniqueName(Role role) {
+        repository.findFirstByName(role.getName())
+                .filter(existing -> !existing.getIdRole().equals(role.getIdRole()))
+                .ifPresent(existing -> {
+                    throw new IllegalArgumentException("The role name already exists");
+                });
     }
 
     @Override

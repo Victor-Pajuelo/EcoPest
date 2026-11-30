@@ -1,6 +1,7 @@
 package pe.edu.upc.ecopest.servicesimplements;
 
 import org.springframework.stereotype.Service;
+import pe.edu.upc.ecopest.security.CompanyAccess;
 import org.springframework.transaction.annotation.Transactional;
 import pe.edu.upc.ecopest.entities.Incident;
 import pe.edu.upc.ecopest.repositories.IIncidentRepository;
@@ -11,9 +12,11 @@ import java.util.Optional;
 @Service
 public class IncidentServiceImplement implements IIncidentService {
     private final IIncidentRepository repository;
+    private final CompanyAccess companyAccess;
 
-    public IncidentServiceImplement(IIncidentRepository repository) {
+    public IncidentServiceImplement(IIncidentRepository repository, CompanyAccess companyAccess) {
         this.repository = repository;
+        this.companyAccess = companyAccess;
     }
 
     @Override
@@ -23,17 +26,20 @@ public class IncidentServiceImplement implements IIncidentService {
 
     @Override
     public List<Incident> list() {
-        return repository.findAll();
+        return companyAccess.read(() -> repository.findAll(),
+                repository::listForCompany, List.of());
     }
 
     @Override
     public List<Incident> listByBusinessEntity(Long businessEntityId) {
-        return repository.findByInspection_BusinessEntity_IdBusinessEntity(businessEntityId);
+        return companyAccess.read(() -> repository.findByInspection_BusinessEntity_IdBusinessEntity(businessEntityId),
+                companyId -> repository.listByBusinessEntityForCompany(companyId, businessEntityId), List.of());
     }
 
     @Override
     public Optional<Incident> findById(Long id) {
-        return repository.findById(id);
+        return companyAccess.read(() -> repository.findById(id),
+                companyId -> repository.findByIdForCompany(companyId, id), Optional.empty());
     }
 
     @Override
@@ -48,17 +54,18 @@ public class IncidentServiceImplement implements IIncidentService {
 
     @Override
     public List<Object[]> countIncidentsByPestType() {
-        return repository.countIncidentsByPestType();
+        return companyAccess.read(repository::countIncidentsByPestType, repository::countIncidentsByPestTypeForCompany, List.of());
     }
 
     @Override
     public List<Object[]> countIncidentsByRiskLevel() {
-        return repository.countIncidentsByRiskLevel();
+        return companyAccess.read(repository::countIncidentsByRiskLevel, repository::countIncidentsByRiskLevelForCompany, List.of());
     }
 
     @Override
     public List<Incident> findByPestNameAndCompany(String pestName, String companyName) {
-        return repository.findIncidentsByPestNameAndCompany(pestName, companyName);
+        return companyAccess.read(() -> repository.findIncidentsByPestNameAndCompany(pestName, companyName),
+                companyId -> repository.findByPestNameAndCompanyForCompany(companyId, pestName, companyName), List.of());
     }
 
     @Override

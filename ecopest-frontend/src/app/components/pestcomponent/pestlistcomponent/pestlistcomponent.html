@@ -1,65 +1,61 @@
 <div class="container">
-  <h2>Lista de Plagas</h2>
+  <h1>{{ 'Lista de Plagas' | translate }}</h1>
   <div class="cabecera">
     @if (puedeEscribir()) {
       <a mat-flat-button class="btn-registrar" routerLink="/plagas/insertar">
-        <mat-icon>add</mat-icon> Registrar
+        <mat-icon>add</mat-icon> {{ 'Registrar' | translate }}
       </a>
     }
   </div>
-  <p>{{ mensaje }}</p>
+  <p aria-live="polite">{{ (mensaje) | translate }}</p>
   <div>
     @if (dataSource.length > 0) {
     <div class="controles">
       <div class="busqueda">
         <mat-icon aria-hidden="true">search</mat-icon>
-        <input type="search" aria-label="Buscar plagas" placeholder="Buscar por nombre, riesgo o descripción" [value]="terminoBusqueda"
+        <input type="search" [attr.aria-label]=" 'Buscar plagas' | translate " [placeholder]=" 'Buscar por nombre, riesgo o descripción' | translate " [value]="terminoBusqueda"
           (input)="actualizarBusqueda($event)">
         @if (terminoBusqueda) {
-        <button type="button" class="limpiar-busqueda" aria-label="Limpiar búsqueda" (click)="limpiarBusqueda()">
+        <button type="button" class="limpiar-busqueda" [attr.aria-label]=" 'Limpiar búsqueda' | translate " (click)="limpiarBusqueda()">
           <mat-icon>close</mat-icon>
         </button>
         }
       </div>
-      <select class="filtro" aria-label="Filtrar plagas por nivel de riesgo" [(ngModel)]="filtroRiesgo">
-        <option value="">Todos los riesgos</option>
-        <option value="BAJO">Riesgo bajo</option>
-        <option value="MEDIO">Riesgo medio</option>
-        <option value="ALTO">Riesgo alto</option>
+      <select class="filtro" [attr.aria-label]=" 'Filtrar plagas por nivel de riesgo' | translate " [(ngModel)]="filtroRiesgo" (ngModelChange)="pagina = 0">
+        <option value="">{{ 'Todos los riesgos' | translate }}</option>
+        <option value="BAJO">{{ 'Riesgo bajo' | translate }}</option>
+        <option value="MEDIO">{{ 'Riesgo medio' | translate }}</option>
+        <option value="ALTO">{{ 'Riesgo alto' | translate }}</option>
       </select>
     </div>
     }
     @if (filasFiltradas.length > 0) {
     <table mat-table [dataSource]="filasPagina" class="mat-shadow-2">
-      <ng-container matColumnDef="C1">
-        <th mat-header-cell *matHeaderCellDef>ID</th>
-        <td mat-cell data-label="ID" *matCellDef="let element">{{ element.idPestType }}</td>
-      </ng-container>
       <ng-container matColumnDef="C2">
-        <th mat-header-cell *matHeaderCellDef>Nombre</th>
-        <td mat-cell data-label="Nombre" *matCellDef="let element">{{ element.name }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Nombre' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Nombre' | translate" *matCellDef="let element">{{ element.name }}</td>
       </ng-container>
       <ng-container matColumnDef="C3">
-        <th mat-header-cell *matHeaderCellDef>Nivel de riesgo</th>
-        <td mat-cell data-label="Nivel de riesgo" *matCellDef="let element">{{ element.riskLevel }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Nivel de riesgo' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Nivel de riesgo' | translate" *matCellDef="let element">{{ (element.riskLevel) | translate }}</td>
       </ng-container>
       <ng-container matColumnDef="C4">
-        <th mat-header-cell *matHeaderCellDef>Descripción</th>
-        <td mat-cell data-label="Descripción" *matCellDef="let element">{{ element.description }}</td>
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Descripción' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Descripción' | translate" *matCellDef="let element">{{ element.description }}</td>
       </ng-container>
       <ng-container matColumnDef="C5">
-        <th mat-header-cell *matHeaderCellDef>Acciones</th>
-        <td mat-cell data-label="Acciones" *matCellDef="let element">
-          <a mat-icon-button class="btn-ver" [routerLink]="['/plagas/ver', element.idPestType]" title="Ver">
+        <th mat-header-cell scope="col" *matHeaderCellDef>{{ 'Acciones' | translate }}</th>
+        <td mat-cell [attr.data-label]="'Acciones' | translate" *matCellDef="let element">
+          <a mat-icon-button class="btn-ver" [routerLink]="['/plagas/ver', element.idPestType]" [title]=" 'Ver' | translate " [attr.aria-label]=" 'Ver' | translate ">
             <mat-icon>visibility</mat-icon>
           </a>
           @if (puedeEscribir()) {
-            <a mat-icon-button class="btn-editar" [routerLink]="['/plagas/editar', element.idPestType]" title="Editar">
+            <a mat-icon-button class="btn-editar" [routerLink]="['/plagas/editar', element.idPestType]" [title]=" 'Editar' | translate " [attr.aria-label]=" 'Editar' | translate ">
               <mat-icon>edit</mat-icon>
             </a>
           }
-          @if (esAdmin()) {
-            <button mat-icon-button class="btn-eliminar" (click)="eliminarPlaga(element.idPestType)" title="Eliminar">
+          @if (puedeEscribir()) {
+            <button mat-icon-button class="btn-eliminar" (click)="eliminarPlaga(element.idPestType)" [title]=" 'Eliminar' | translate " [attr.aria-label]=" 'Eliminar' | translate ">
               <mat-icon>delete</mat-icon>
             </button>
           }
@@ -71,11 +67,13 @@
     </table>
     <mat-paginator [length]="filasFiltradas.length" [pageSize]="tamPagina" [pageIndex]="paginaActual"
       [hidePageSize]="true" [showFirstLastButtons]="true" (page)="cambiarPagina($event)"
-      aria-label="Cambiar de página"></mat-paginator>
+      [attr.aria-label]=" 'Cambiar de página' | translate "></mat-paginator>
     } @else if (dataSource.length > 0) {
-    <p>No se encontraron plagas con ese texto.</p>
+    <p>{{ 'No se encontraron plagas con ese texto.' | translate }}</p>
+    } @else if (cargando) {
+    <p>{{ 'Cargando…' | translate }}</p>
     } @else {
-    <p>No hay registros disponibles.</p>
+    <p>{{ 'No hay registros disponibles.' | translate }}</p>
     }
   </div>
 </div>

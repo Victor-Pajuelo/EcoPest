@@ -1,5 +1,6 @@
 package pe.edu.upc.ecopest.security;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -53,6 +54,9 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        // Informacion publica de la API, sin datos de usuarios ni claves
+                        .requestMatchers(HttpMethod.GET, "/", "/api").permitAll()
                         // Login público
                         .requestMatchers("/login").permitAll()
                         // Swagger
@@ -63,15 +67,15 @@ public class SecurityConfig {
                         ).permitAll()
                         // CORS
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // Usuarios y roles: solo ADMIN
+                        // La administración de cuentas y privilegios tiene su propia política.
+                        .requestMatchers(HttpMethod.GET, "/api/users/**", "/api/roles/**")
+                        .hasAnyRole("ADMIN", "SUPERVISOR", "TESTER")
                         .requestMatchers("/api/users/**", "/api/roles/**").hasRole("ADMIN")
-                        // Lectura: todos los roles
                         .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole("ADMIN", "SUPERVISOR", "TESTER", "CLIENTE")
-                        // Crear y actualizar: ADMIN y SUPERVISOR
-                        .requestMatchers(HttpMethod.POST, "/api/**").hasAnyRole("ADMIN", "SUPERVISOR")
-                        .requestMatchers(HttpMethod.PUT, "/api/**").hasAnyRole("ADMIN", "SUPERVISOR")
-                        // Eliminar y todo lo demás: solo ADMIN
-                        .anyRequest().hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/**").hasAnyRole("ADMIN", "SUPERVISOR", "TESTER")
+                        .requestMatchers(HttpMethod.PUT, "/api/**").hasAnyRole("ADMIN", "SUPERVISOR", "TESTER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/**").hasAnyRole("ADMIN", "SUPERVISOR", "TESTER")
+                        .anyRequest().denyAll()
                 )
                 .oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(jwt ->

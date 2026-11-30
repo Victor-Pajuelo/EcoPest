@@ -14,7 +14,7 @@ public interface IUserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
 
     @Query(value = "SELECT r.name, COUNT(u.id_user) " +
-            "FROM roles r LEFT JOIN users u ON r.id_role = u.id_role " +
-            "GROUP BY r.name", nativeQuery = true)
+            "FROM roles r JOIN users u ON r.id_role = u.id_role " +
+            "GROUP BY r.name ORDER BY COUNT(u.id_user) DESC, r.name", nativeQuery = true)
     List<Object[]> countUsersByRole();
 }

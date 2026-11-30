@@ -1,0 +1,18 @@
+Fotos de evidencias de ejemplo (Wikimedia Commons). Se muestran como evidencia de prueba en EcoPest.
+Autor y licencia completa: en la pagina de cada archivo, https://commons.wikimedia.org/wiki/File:<nombre>
+
+rata-1.jpg       Brown rat (Rattus norvegicus) Drenthe 2.jpg                          CC BY-SA 4.0
+rata-2.jpg       Brown Rat (Rattus norvegicus) ... -with food container - Mathias Baldwin Park, Philadelphia, Pennsylvania, USA.jpg   CC BY-SA 4.0
+rata-3.jpg       Brown Rat (Rattus norvegicus) ... - Mathias Baldwin Park, Philadelphia, Pennsylvania, USA.jpg   CC BY-SA 4.0
+hormiga-1.jpg    Lasius niger y Cinara tujafilina en Thuja orientalis.jpg             CC BY-SA 3.0
+hormiga-2.jpg    Black garden ant (Lasius niger) and green peach aphids (Myzus persicae) ... julesvernex2.jpg   CC BY-SA 4.0
+polilla-1.jpg    (1479) Indian Meal Moth (Plodia interpunctella) (34417355422).jpg    CC BY 2.0
+mosca-1.jpg      Musca domestica September 2007-1.jpg                                 CC BY-SA 3.0
+mosca-2.jpg      Common house fly, Musca domestica.jpg                                CC BY 2.0
+cucaracha-1.jpg  Periplaneta americana - American cockroach (25859665686).jpg         CC0
+
+Asignación del 29 de noviembre de 2026
+- Evidencia 2 (Roedores) usa rata-1.jpg.
+- Evidencia 6 (Moscas) usa mosca-1.jpg.
+- Evidencia 9 (Cucaracha) usa cucaracha-1.jpg.
+Estas tres imágenes se reutilizan de la lista anterior como referencias de la plaga.

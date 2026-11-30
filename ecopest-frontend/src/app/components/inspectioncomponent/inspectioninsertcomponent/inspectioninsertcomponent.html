@@ -1,52 +1,57 @@
 <div class="container">
   <div>
-    <h2>Registro de Inspección</h2>
+    <h1>{{ 'Registro de Inspección' | translate }}</h1>
   </div>
   <div>
     <form [formGroup]="form" (ngSubmit)="insertarInspeccion()">
       <mat-form-field>
-        <mat-label>Fecha de inspección</mat-label>
+        <mat-label>{{ 'Fecha de inspección' | translate }}</mat-label>
         <input matInput [matDatepicker]="picker_inspectionDate" formControlName="inspectionDate">
-        <mat-hint>MM/DD/YYYY</mat-hint>
+        <mat-hint>{{ 'DD/MM/AAAA' | translate }}</mat-hint>
         <mat-datepicker-toggle matIconSuffix [for]="picker_inspectionDate"></mat-datepicker-toggle>
-        <mat-datepicker #picker_inspectionDate></mat-datepicker>
+        <mat-datepicker [calendarHeaderComponent]="calendarHeader" #picker_inspectionDate></mat-datepicker>
+              <mat-error>@if (form.get('inspectionDate')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field>
-        <mat-label>Estado</mat-label>
+        <mat-label>{{ 'Estado' | translate }}</mat-label>
         <mat-select formControlName="status">
           @for (o of estados; track o.value) {
-          <mat-option [value]="o.value">{{ o.viewValue }}</mat-option>
+          <mat-option [value]="o.value">{{ (o.viewValue) | translate }}</mat-option>
           }
         </mat-select>
+              <mat-error>@if (form.get('status')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field class="example-full-width">
-        <mat-label>Observaciones</mat-label>
+        <mat-label>{{ 'Observaciones' | translate }}</mat-label>
         <textarea matInput rows="3" formControlName="observations"></textarea>
+              <mat-error>@if (form.get('observations')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field>
-        <mat-label>Empresa</mat-label>
+        <mat-label>{{ 'Empresa' | translate }}</mat-label>
         <mat-select formControlName="businessEntityId">
           @for (o of empresas; track o.idBusinessEntity) {
           <mat-option [value]="o.idBusinessEntity">{{ o.name }}</mat-option>
           }
         </mat-select>
+              <mat-error>@if (form.get('businessEntityId')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
       <mat-form-field>
-        <mat-label>Inspector</mat-label>
+        <mat-label>{{ 'Inspector' | translate }}</mat-label>
         <mat-select formControlName="userId">
           @for (o of usuarios; track o.idUser) {
           <mat-option [value]="o.idUser">{{ o.name }}</mat-option>
           }
         </mat-select>
+              <mat-error>@if (form.get('userId')?.hasError('required')) { {{ 'Este campo es obligatorio' | translate }} } @else { {{ 'El formato no es válido' | translate }} }</mat-error>
       </mat-form-field>
       <br>
 
-      <button matButton type="submit">Registrar</button>
+      <button matButton type="submit">{{ 'Registrar' | translate }}</button>
     </form>
-    <p>{{ mensaje }}</p>
+    <p aria-live="polite">{{ (mensaje) | translate }}</p>
   </div>
 </div>

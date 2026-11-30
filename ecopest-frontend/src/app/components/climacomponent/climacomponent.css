@@ -1,4 +1,4 @@
-.clima {
+﻿.clima {
   width: 300px;
   padding: 24px;
   background-color: white;
@@ -9,18 +9,18 @@
   box-sizing: border-box;
 }
 
-h3 {
+h2 {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: #0aae4e;
+  color: #067a37;
   margin-top: 0;
 }
 
 mat-icon {
   vertical-align: middle;
-  color: #0aae4e;
+  color: #067a37;
 }
 
 .temperatura {
@@ -60,23 +60,24 @@ mat-icon {
 }
 
 .riesgo.bajo {
-  background-color: #0aae4e;
+  background-color: #067a37;
 }
 
 .riesgo.medio {
   background-color: #f0a500;
+  color: #31240b;
 }
 
 .riesgo.alto {
-  background-color: #d93025;
+  background-color: #a7231c;
 }
 
 .nota {
-  color: #888888;
+  color: #595959;
   font-size: 11px;
 }
 
-h4 {
+h3 {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -101,10 +102,10 @@ h4 {
   align-items: center;
   gap: 4px;
   padding: 6px 12px;
-  border: 1px solid #0aae4e;
+  border: 1px solid #067a37;
   border-radius: 6px;
   background: white;
-  color: #0aae4e;
+  color: #067a37;
   font-weight: 600;
   cursor: pointer;
 }
